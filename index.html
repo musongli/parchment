@@ -993,6 +993,68 @@
             padding: 7px 9px;
         }
 
+        .image-upload-area .img-tools {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--line-2);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .img-tools-hint {
+            flex: 1 1 320px;
+            font-size: 0.8rem;
+            line-height: 1.75;
+            color: var(--ink-soft);
+        }
+
+        .img-tools-hint code {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            color: var(--ink-2);
+        }
+
+        .img-tools-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .img-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: var(--ink-soft);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #imgZipInput {
+            display: none;
+        }
+
+        .img-progress {
+            margin-top: 10px;
+            font-size: 0.84rem;
+            line-height: 1.8;
+            color: var(--ink-soft);
+            white-space: pre-line;
+            word-break: break-all;
+        }
+
+        .img-progress.error {
+            color: var(--bad-text);
+        }
+
         /* ---------- 图片放大 ---------- */
         .image-modal {
             display: none;
@@ -1175,6 +1237,54 @@
 
         .bank-row-active {
             background: var(--accent-tint);
+        }
+
+        /* 内置题库（只读）：整行淡化，表示不可编辑 */
+        .bank-row-builtin {
+            opacity: 0.55;
+        }
+
+        .bank-row-builtin.bank-row-active {
+            opacity: 0.78;
+        }
+
+        .bank-row-builtin td {
+            color: var(--ink-soft);
+        }
+
+        .bank-badge-builtin {
+            color: var(--ink-mute);
+            border-color: var(--line-2);
+            background: var(--paper-2);
+        }
+
+        .bank-readonly-note {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 0.78rem;
+            color: var(--ink-mute);
+            white-space: nowrap;
+        }
+
+        .builtin-note {
+            margin: -8px 0 12px;
+            font-size: 0.86rem;
+            color: var(--ink-soft);
+            line-height: 1.8;
+        }
+
+        .builtin-note.error {
+            color: var(--warn-text);
+        }
+
+        .builtin-note code {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            color: var(--ink-2);
         }
 
         .bank-badge {
@@ -1763,6 +1873,24 @@
                         </div>
                     </div>
                     <div id="uploadMsg" style="margin-top:10px;color:var(--ok);"></div>
+
+                    <div class="img-tools">
+                        <div class="img-tools-hint">
+                            <i class="fas fa-box-archive"></i>
+                            <b>批量配图：</b>把图片打成 <code>.zip</code> 导入，按文件名自动匹配题号。
+                            例如 <code>577.png</code> → 题号 <code>577</code>，<code>q0577.jpg</code> 也可，
+                            <code>577_题干.png</code> 取前面的数字；<code>__MACOSX</code>、<code>.DS_Store</code> 会自动跳过。
+                            图片存在浏览器的 IndexedDB 里，不再占用 localStorage 的 5MB 空间。
+                        </div>
+                        <div class="img-tools-actions">
+                            <label class="img-check"><input type="checkbox" id="imgZipCompress" checked> 导入前压缩（长边≤1600px，JPEG q0.82）</label>
+                            <label class="img-check"><input type="checkbox" id="imgZipOverwrite" checked> 已配图的题覆盖</label>
+                            <label class="btn btn-primary" for="imgZipInput"><i class="fas fa-file-zipper"></i> 导入图片 ZIP</label>
+                            <input type="file" id="imgZipInput" accept=".zip,application/zip">
+                            <button class="btn btn-secondary" id="migrateImagesBtn" type="button"><i class="fas fa-database"></i> 搬迁旧图片到 IndexedDB</button>
+                        </div>
+                    </div>
+                    <div id="imgZipProgress" class="img-progress"></div>
                 </div>
 
                 <div class="config-row" style="margin-bottom:25px;">
@@ -1789,6 +1917,11 @@
                     想要分开管理时，把导入方式切到「新建一个题库」即可，之后能随时在列表里切换。
                     题库保存在本浏览器 localStorage 中，关闭页面、关闭浏览器再打开都还在；清理浏览器数据会丢失，建议定期导出备份。
                 </p>
+                <p class="bank-tip" style="margin-top:-8px;">
+                    <b>内置题库：</b>放在页面同级的 <code style="font-family:var(--mono);">banks/</code> 文件夹里的 JSON / JS，
+                    打开页面时自动加载，无需手动导入；在列表中<b>淡化显示、不可重命名 / 删除 / 修改</b>，只能启用和导出。
+                </p>
+                <div id="builtinNote" class="builtin-note"></div>
 
                 <div class="bank-actions">
                     <label class="btn btn-primary" for="bankFileInput"><i class="fas fa-file-import"></i> 选择 JS / JSON 文件</label>
@@ -1847,6 +1980,8 @@
             multiple: 'multi', multichoice: 'multi', 'multi-choice': 'multi',
             fill: 'blank', blankfill: 'blank', 'fill-blank': 'blank'
         };
+        // 内置题库：放在页面同级 banks/ 文件夹里的题库文件，自动加载、只读
+        const BUILTIN_MANIFEST = 'banks/manifest.json';
 
         function escapeHtml(text) {
             return String(text).replace(/[&<>"']/g, function(c) {
@@ -1895,7 +2030,13 @@
                 // 判断题：统一成「对/错」，兼容 1/0、T/F、正确/错误、√/×
                 type = 'judge';
                 const a = String(answer == null ? '' : answer).trim();
-                answer = /^(对|正确|T|1|true|是|√)$/i.test(a) ? '对' : '错';
+                // 题库文件里的 "0" / "1" 是选项下标（0 = 第一个选项、1 = 第二个选项），不是布尔值；
+                // 按选项文字判断对错，兼容「对/错」「正确/错误」以及两者顺序颠倒的情况
+                if ((a === '0' || a === '1') && options.length === 2) {
+                    answer = /^(对|正确|√|T|TRUE)$/i.test(String(options[Number(a)]).trim()) ? '对' : '错';
+                } else {
+                    answer = /^(对|正确|T|true|是|√)$/i.test(a) ? '对' : '错';
+                }
             } else {
                 const toIndex = function(raw) {
                     const map = {};
@@ -2016,7 +2157,7 @@
                     const st = JSON.parse(raw);
                     if (st && Array.isArray(st.banks)) {
                         st.banks = st.banks
-                            .filter(function(b) { return b && b.id && b.data && typeof b.data === 'object'; })
+                            .filter(function(b) { return b && !b.builtin && b.id && b.data && typeof b.data === 'object'; })
                             .map(function(b) {
                                 return {
                                     id: String(b.id),
@@ -2070,10 +2211,160 @@
 
         function persistBankState() {
             try {
-                localStorage.setItem(BANKS_KEY, JSON.stringify(bankState));
+                // 内置题库不写入 localStorage：每次都从 banks/ 重新加载，避免占用 5MB 配额
+                const storable = Object.assign({}, bankState, {
+                    banks: bankState.banks.filter(function(b) { return !b.builtin; })
+                });
+                if (!storable.activeId || !storable.banks.some(function(b) { return b.id === storable.activeId; })) {
+                    storable.activeId = null;
+                }
+                localStorage.setItem(BANKS_KEY, JSON.stringify(storable));
             } catch (e) {
                 throw new Error('保存失败（浏览器存储可能已满，约 5MB 上限）：' + e.message);
             }
+        }
+
+        function isBuiltinBank(id) {
+            const b = bankState.banks.find(function(x) { return x.id === id; });
+            return !!(b && b.builtin);
+        }
+
+        // 内置题库的启用状态记在单独的键里（内置题库本体不写入 localStorage）
+        const BUILTIN_ACTIVE_KEY = 'parchmentBuiltinActive_v1';
+
+        function getBuiltinActiveId() {
+            try { return localStorage.getItem(BUILTIN_ACTIVE_KEY) || null; } catch (e) { return null; }
+        }
+
+        function setBuiltinActiveId(id) {
+            try {
+                if (id) localStorage.setItem(BUILTIN_ACTIVE_KEY, id);
+                else localStorage.removeItem(BUILTIN_ACTIVE_KEY);
+            } catch (e) {}
+        }
+
+        function setBuiltinNote(html, isError) {
+            const el = document.getElementById('builtinNote');
+            if (!el) return;
+            el.innerHTML = html || '';
+            el.className = 'builtin-note' + (isError ? ' error' : '');
+        }
+
+        // 把一个 banks/ 里的文件解析成规范化题库
+        function parseBuiltinBankText(text) {
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                // 兼容 JS 形式（window.PARCHMENT_QUESTIONS = {...}）
+                data = parseBankText(text);
+            }
+            return normalizeBank(data);
+        }
+
+        // 把 manifest 里的 file 解析成页面相对路径：默认相对 banks/；
+        // 允许 ../ 退回页面根目录（如 ../题库/x.json），但不允许跑出页面根目录
+        function resolveBuiltinFileUrl(file) {
+            const f = String(file || '').replace(/^[\\/]+/, '');
+            if (/^(https?:)?\/\//i.test(f)) return f;
+            const parts = ('banks/' + f).split(/[\\/]+/);
+            const out = [];
+            parts.forEach(function(p) {
+                if (p === '' || p === '.') return;
+                if (p === '..') { if (out.length) out.pop(); return; }
+                out.push(p);
+            });
+            return out.join('/');
+        }
+
+        // 从 banks/ 文件夹加载内置题库（manifest.json 列出文件名；没有 manifest 时用默认文件名）
+        function loadBuiltinBanks() {
+            const DEFAULT_FILES = ['渗透测试.json', '智能安全编码.json', '毛概题库.json', 're.json', '网安笔记.json'];
+            const applyManifest = function(list) {
+                const files = (Array.isArray(list) && list.length) ? list : DEFAULT_FILES;
+                const failed = [];
+                const missing = [];
+                return Promise.all(files.map(function(item) {
+                    const isObj = item && typeof item === 'object';
+                    const fileSpec = isObj ? item.file : item;
+                    const candidates = Array.isArray(fileSpec) ? fileSpec.slice() : [fileSpec];
+                    const presetName = isObj ? String(item.name || '') : '';
+                    const file = String(candidates[0] == null ? '' : candidates[0]);
+                    if (!file) return Promise.resolve();
+                    const urls = candidates.map(function(c) { return resolveBuiltinFileUrl(c); }).filter(Boolean);
+                    const safeFile = resolveBuiltinFileUrl(file);
+                    const id = 'builtin_' + hashText(safeFile);
+                    const loadText = function(i) {
+                        if (i >= urls.length) return Promise.reject(new Error('HTTP 404'));
+                        return fetch(urls[i], { cache: 'no-store' }).then(function(resp) {
+                            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                            return resp.text();
+                        }).catch(function(err) {
+                            if (i + 1 < urls.length) return loadText(i + 1);
+                            throw err;
+                        });
+                    };
+                    return loadText(0).then(function(text) {
+                        const data = parseBuiltinBankText(text);
+                        const baseName = presetName ||
+                            String(file).split('/').pop().replace(/\.(json|js|txt)$/i, '');
+                        // 已存在则更新数据（文件换了内容能自动生效），保留原有记录
+                        const existed = bankState.banks.find(function(b) { return b.id === id; });
+                        if (existed) {
+                            existed.data = data;
+                            existed.name = baseName;
+                            existed.file = safeFile;
+                        } else {
+                            // 按 manifest 顺序排在列表最前面（插到上一个内置题库之后）
+                            let insertAt = 0;
+                            for (let i = 0; i < bankState.banks.length; i++) {
+                                if (bankState.banks[i].builtin) insertAt = i + 1;
+                                else break;
+                            }
+                            bankState.banks.splice(insertAt, 0, {
+                                id: id,
+                                name: baseName,
+                                createdAt: nowISO(),
+                                data: data,
+                                imports: [],
+                                builtin: true,
+                                file: safeFile
+                            });
+                        }
+                    }).catch(function(err) {
+                        const msg = err && err.message ? err.message : String(err);
+                        // HTTP 404 / 网络层假 404（file:// 下 fetch 直接失败）都视为「没放这个文件」，不算错误
+                        if (/HTTP 404|Failed to fetch|HTTP 0|HTTP 403/.test(msg)) missing.push(safeFile);
+                        else failed.push(safeFile + '（' + msg + '）');
+                    });
+                })).then(function() {
+                    const count = bankState.banks.filter(function(b) { return b.builtin; }).length;
+                    if (count) {
+                        setBuiltinNote('已自动加载 <b>' + count + '</b> 个内置题库（来自 <code>banks/</code> 文件夹，只读）' +
+                            (failed.length ? '；<span class="error">加载失败 ' + failed.length + ' 个：' +
+                                escapeHtml(failed.join('；')) + '</span>' : ''));
+                    } else if (failed.length) {
+                        setBuiltinNote('内置题库加载失败：' + escapeHtml(failed.join('；')) +
+                            '（请确认文件放在页面同级的 <code>banks/</code> 目录，并通过 http 访问页面；' +
+                            '直接双击 file:// 打开时浏览器会拦截 fetch）', true);
+                    } else {
+                        setBuiltinNote('未发现内置题库：在页面同级放一个 <code>banks/</code> 文件夹，' +
+                            '把题库 JSON 放进去（可附 <code>manifest.json</code> 指定文件列表），刷新页面即可自动加载。');
+                    }
+                    return { loaded: count, failed: failed, missing: missing };
+                });
+            };
+
+            return fetch(BUILTIN_MANIFEST, { cache: 'no-store' })
+                .then(function(resp) {
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    return resp.json();
+                })
+                .then(function(list) { return applyManifest(list); })
+                .catch(function() {
+                    // 没有 manifest.json：按默认文件名逐个尝试
+                    return applyManifest(null);
+                });
         }
 
         function uniqueBankName(base) {
@@ -2107,21 +2398,33 @@
                 const total = countBank(b.data);
                 const chapters = Object.keys(b.data).length;
                 const isActive = b.id === bankState.activeId;
+                const isBuiltin = !!b.builtin;
                 const time = String(b.createdAt || '').slice(0, 16).replace('T', ' ');
-                rows += '<tr class="' + (isActive ? 'bank-row-active' : '') + '">' +
+                const rowCls = (isActive ? 'bank-row-active ' : '') + (isBuiltin ? 'bank-row-builtin' : '');
+                const badgeCls = 'bank-badge' + (isBuiltin ? ' bank-badge-builtin' : '');
+                const builtinLabel = isBuiltin
+                    ? '<span class="' + badgeCls + '">内置 · 只读</span>'
+                    : '';
+                const ops = isBuiltin
+                    ? '<button class="btn btn-sm btn-primary" onclick="activateBank(\'' + b.id + '\')"' +
+                      (isActive ? ' disabled' : '') + '>启用</button>' +
+                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'js\')">导出 JS</button>' +
+                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'json\')">导出 JSON</button>' +
+                      '<span class="bank-readonly-note">只读 · 来自 banks/' + escapeHtml(b.file || '') + '</span>'
+                    : '<button class="btn btn-sm btn-primary" onclick="activateBank(\'' + b.id + '\')"' +
+                      (isActive ? ' disabled' : '') + '>启用</button>' +
+                      '<button class="btn btn-sm btn-secondary" onclick="renameBank(\'' + b.id + '\')">重命名</button>' +
+                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'js\')">导出 JS</button>' +
+                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'json\')">导出 JSON</button>' +
+                      '<button class="btn btn-sm btn-danger" onclick="deleteBank(\'' + b.id + '\')">删除</button>';
+                rows += '<tr class="' + rowCls + '">' +
                     '<td>' + escapeHtml(b.name) +
-                    (isActive ? ' <span class="bank-badge">当前</span>' : '') + '</td>' +
+                    (isActive ? ' <span class="' + badgeCls + '">当前</span>' : '') + builtinLabel + '</td>' +
                     '<td data-label="题数">' + total + '</td>' +
                     '<td data-label="章节">' + chapters + '</td>' +
-                    '<td class="bank-time" data-label="导入时间">' + escapeHtml(time) + '</td>' +
-                    '<td class="bank-ops">' +
-                    '<button class="btn btn-sm btn-primary" onclick="activateBank(\'' + b.id + '\')"' +
-                    (isActive ? ' disabled' : '') + '>启用</button>' +
-                    '<button class="btn btn-sm btn-secondary" onclick="renameBank(\'' + b.id + '\')">重命名</button>' +
-                    '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'js\')">导出 JS</button>' +
-                    '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'json\')">导出 JSON</button>' +
-                    '<button class="btn btn-sm btn-danger" onclick="deleteBank(\'' + b.id + '\')">删除</button>' +
-                    '</td></tr>';
+                    '<td class="bank-time" data-label="' + (isBuiltin ? '来源' : '导入时间') + '">' +
+                    (isBuiltin ? '内置' : escapeHtml(time)) + '</td>' +
+                    '<td class="bank-ops">' + ops + '</td></tr>';
             });
             el.innerHTML = '<table class="bank-table bank-manage"><thead><tr>' +
                 '<th>题库</th><th>题数</th><th>章节</th><th>导入时间</th><th>操作</th>' +
@@ -2206,6 +2509,12 @@
                 const baseName = String(sourceName || '手工粘贴').replace(/\.(js|json|txt)$/i, '').slice(0, 40) || '未命名题库';
                 const current = activeBank();
 
+                if (mode === 'merge' && current && current.builtin) {
+                    setBankStatus('当前启用的是内置只读题库「' + current.name + '」，不能合并导入；' +
+                        '请把导入方式切到「新建一个题库」，或先启用一个自己的题库。', 'error');
+                    return;
+                }
+
                 if (mode === 'new' || !current) {
                     const bank = {
                         id: newBankId(),
@@ -2216,6 +2525,7 @@
                     };
                     bankState.banks.push(bank);
                     bankState.activeId = bank.id;
+                    setBuiltinActiveId(null);
                     persistBankState();
                     applyBankChange();
                     setBankStatus('已新建题库「' + bank.name + '」：' + Object.keys(data).length +
@@ -2247,14 +2557,20 @@
             const bank = bankState.banks.find(function(b) { return b.id === id; });
             if (!bank) return;
             bankState.activeId = id;
+            // 内置题库的启用状态记在单独的键里（题库本体不写入 localStorage）
+            setBuiltinActiveId(bank.builtin ? id : null);
             persistBankState();
             applyBankChange();
-            setBankStatus('已切换到「' + bank.name + '」。', 'ok');
+            setBankStatus('已切换到「' + bank.name + '」。' + (bank.builtin ? '（内置只读题库）' : ''), 'ok');
         }
 
         function renameBank(id) {
             const bank = bankState.banks.find(function(b) { return b.id === id; });
             if (!bank) return;
+            if (bank.builtin) {
+                setBankStatus('内置只读题库「' + bank.name + '」不能重命名（改 banks/ 里的文件名或 manifest 即可）。', 'error');
+                return;
+            }
             const name = prompt('题库名称：', bank.name);
             if (name === null) return;
             const trimmed = name.trim();
@@ -2268,15 +2584,23 @@
         function deleteBank(id) {
             const bank = bankState.banks.find(function(b) { return b.id === id; });
             if (!bank) return;
+            if (bank.builtin) {
+                setBankStatus('内置只读题库「' + bank.name + '」不能删除（要移除它，请从 banks/ 文件夹里删掉对应文件）。', 'error');
+                return;
+            }
             if (!confirm('删除题库「' + bank.name + '」（' + countBank(bank.data) + ' 题）？\n此操作不可恢复，建议先导出备份。')) return;
             bankState.banks = bankState.banks.filter(function(b) { return b.id !== id; });
             if (bankState.activeId === id) {
                 bankState.activeId = bankState.banks.length ? bankState.banks[0].id : null;
+                const nb = bankState.banks.find(function(b) { return b.id === bankState.activeId; });
+                setBuiltinActiveId(nb && nb.builtin ? nb.id : null);
             }
             // 连同该题库的错题 / 学习记录 / 图片一起清掉
             ['studyRecords', 'wrongQuestions', 'questionImages'].forEach(function(base) {
                 localStorage.removeItem(bankDataKey(base, id));
             });
+            // 图片也可能存在 IndexedDB 里，一并删掉（失败不影响主流程）
+            idbDeleteBankImages(id).catch(function() {});
             // 删的就是当前加载的库 → 解绑，避免把它的数据写回去
             if (loadedBankId === id) loadedBankId = null;
             persistBankState();
@@ -2406,10 +2730,10 @@
             wrongQuestions = JSON.parse(localStorage.getItem(bankDataKey('wrongQuestions', bid))) || {};
             if (!wrongQuestions) wrongQuestions = {};
 
-            questionImages = JSON.parse(localStorage.getItem(bankDataKey('questionImages', bid))) || {};
-            if (!questionImages) questionImages = {};
-
             loadedBankId = bid;
+
+            // 图片改存 IndexedDB（旧版 localStorage 里的 base64 图片会自动搬迁过去）
+            loadImagesForBank(bid);
         }
 
         // 把内存中的三类数据写回「它们原本所属的题库」，而不是当前 activeId
@@ -2419,7 +2743,257 @@
             if (!bid) return;
             localStorage.setItem(bankDataKey('studyRecords', bid), JSON.stringify(studyRecords));
             localStorage.setItem(bankDataKey('wrongQuestions', bid), JSON.stringify(wrongQuestions));
-            localStorage.setItem(bankDataKey('questionImages', bid), JSON.stringify(questionImages));
+            // 图片不再写 localStorage（已改存 IndexedDB），这里不再整份序列化
+        }
+
+        // ============================================================
+        // 题目图片存储：IndexedDB
+        // localStorage 只有约 5MB，图片 base64 很容易撑爆配额；
+        // 这里把图片 Blob 原样存进 IndexedDB：key = `bankId::qid`
+        // 内存里 questionImages[qid] 仍然是一个能直接塞进 <img src> 的 URL
+        // （从 IndexedDB 读出的 Blob 用 URL.createObjectURL 转成 blob: URL），
+        // 所以所有渲染代码一行都不用改。
+        // IndexedDB 打不开时（隐私模式等）自动退回原来 localStorage 的 base64 存法。
+        // ============================================================
+        const IMG_DB_NAME = 'parchmentImages';
+        const IMG_DB_VERSION = 1;
+        const IMG_STORE = 'images';
+        const IMG_EXT_BY_MIME = {
+            'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/webp': 'webp',
+            'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/bmp': 'bmp'
+        };
+        let imgDbPromise = null;
+        let imgDbBroken = false;
+        const imgObjectUrls = {};
+        let imagesLoadSeq = 0;
+        let appReady = false;
+
+        function imgDbKey(bankId, qid) {
+            return String(bankId) + '::' + String(qid);
+        }
+
+        function openImgDb() {
+            if (imgDbPromise) return imgDbPromise;
+            imgDbPromise = new Promise(function(resolve, reject) {
+                if (typeof indexedDB === 'undefined') { reject(new Error('当前浏览器不支持 IndexedDB')); return; }
+                let req;
+                try { req = indexedDB.open(IMG_DB_NAME, IMG_DB_VERSION); } catch (e) { reject(e); return; }
+                req.onupgradeneeded = function() {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IMG_STORE)) {
+                        const store = db.createObjectStore(IMG_STORE, { keyPath: 'key' });
+                        store.createIndex('bankId', 'bankId', { unique: false });
+                    }
+                };
+                req.onsuccess = function() { resolve(req.result); };
+                req.onerror = function() { reject(req.error || new Error('打开 IndexedDB 失败')); };
+                req.onblocked = function() { reject(new Error('IndexedDB 被其他标签页占用')); };
+            }).catch(function(err) {
+                imgDbBroken = true;
+                imgDbPromise = null;
+                console.warn('IndexedDB 不可用，图片改用 localStorage 存储：', err);
+                throw err;
+            });
+            return imgDbPromise;
+        }
+
+        function idbGetImagesByBank(bankId) {
+            return openImgDb().then(function(db) {
+                return new Promise(function(resolve, reject) {
+                    const tx = db.transaction(IMG_STORE, 'readonly');
+                    const req = tx.objectStore(IMG_STORE).index('bankId').getAll(String(bankId));
+                    req.onsuccess = function() { resolve(req.result || []); };
+                    req.onerror = function() { reject(req.error); };
+                });
+            });
+        }
+
+        function idbPutImage(bankId, qid, blob, mime) {
+            return openImgDb().then(function(db) {
+                return new Promise(function(resolve, reject) {
+                    const tx = db.transaction(IMG_STORE, 'readwrite');
+                    tx.objectStore(IMG_STORE).put({
+                        key: imgDbKey(bankId, qid),
+                        bankId: String(bankId),
+                        qid: String(qid),
+                        blob: blob,
+                        mime: mime || blob.type || 'application/octet-stream',
+                        size: blob.size || 0,
+                        updatedAt: Date.now()
+                    });
+                    tx.oncomplete = function() { resolve(); };
+                    tx.onerror = function() { reject(tx.error); };
+                    tx.onabort = function() { reject(tx.error || new Error('IndexedDB 写入被中止')); };
+                });
+            });
+        }
+
+        function idbDeleteImage(bankId, qid) {
+            return openImgDb().then(function(db) {
+                return new Promise(function(resolve, reject) {
+                    const tx = db.transaction(IMG_STORE, 'readwrite');
+                    tx.objectStore(IMG_STORE).delete(imgDbKey(bankId, qid));
+                    tx.oncomplete = function() { resolve(); };
+                    tx.onerror = function() { reject(tx.error); };
+                });
+            });
+        }
+
+        function idbDeleteBankImages(bankId) {
+            return openImgDb().then(function(db) {
+                return new Promise(function(resolve, reject) {
+                    const tx = db.transaction(IMG_STORE, 'readwrite');
+                    const store = tx.objectStore(IMG_STORE);
+                    const req = store.index('bankId').getAllKeys(String(bankId));
+                    req.onsuccess = function() {
+                        (req.result || []).forEach(function(k) { store.delete(k); });
+                    };
+                    tx.oncomplete = function() { resolve(); };
+                    tx.onerror = function() { reject(tx.error); };
+                });
+            });
+        }
+
+        function dataURLtoBlob(dataUrl) {
+            try {
+                const parts = String(dataUrl).split(',');
+                const m = /^data:([^;,]+)?(;base64)?/i.exec(parts[0]);
+                if (!m || !m[2]) return null;
+                const mime = m[1] || 'application/octet-stream';
+                const bin = atob(parts[1]);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return new Blob([bytes], { type: mime });
+            } catch (e) { return null; }
+        }
+
+        function blobToDataURL(blob) {
+            return new Promise(function(resolve, reject) {
+                const reader = new FileReader();
+                reader.onload = function() { resolve(reader.result); };
+                reader.onerror = function() { reject(reader.error || new Error('读取文件失败')); };
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        // 旧版存在 localStorage 里的 base64 图片（只取 data: 开头的字符串）
+        function readLegacyImageMap(bankId) {
+            const out = {};
+            try {
+                const raw = localStorage.getItem(bankDataKey('questionImages', bankId));
+                if (!raw) return out;
+                const m = JSON.parse(raw) || {};
+                Object.keys(m).forEach(function(k) {
+                    if (typeof m[k] === 'string' && m[k].indexOf('data:') === 0) out[k] = m[k];
+                });
+            } catch (e) {}
+            return out;
+        }
+
+        function setImageFromBlob(qid, blob) {
+            if (imgObjectUrls[qid]) { try { URL.revokeObjectURL(imgObjectUrls[qid]); } catch (e) {} }
+            const url = URL.createObjectURL(blob);
+            imgObjectUrls[qid] = url;
+            questionImages[qid] = url;
+        }
+
+        function clearImageUrls() {
+            Object.keys(imgObjectUrls).forEach(function(k) {
+                try { URL.revokeObjectURL(imgObjectUrls[k]); } catch (e) {}
+                delete imgObjectUrls[k];
+            });
+            questionImages = {};
+        }
+
+        // 保存一张图片：优先 IndexedDB；失败时退回 localStorage（base64）
+        function saveQuestionImage(qid, blob) {
+            const bid = currentBankId();
+            return idbPutImage(bid, qid, blob, blob.type)
+                .then(function() {
+                    setImageFromBlob(qid, blob);
+                    return { via: 'indexeddb' };
+                })
+                .catch(function(err) {
+                    return blobToDataURL(blob).then(function(dataUrl) {
+                        questionImages[qid] = dataUrl;
+                        const legacy = readLegacyImageMap(bid);
+                        legacy[qid] = dataUrl;
+                        localStorage.setItem(bankDataKey('questionImages', bid), JSON.stringify(legacy));
+                        return { via: 'localStorage', error: err };
+                    });
+                });
+        }
+
+        function deleteQuestionImage(qid) {
+            const bid = currentBankId();
+            if (imgObjectUrls[qid]) { try { URL.revokeObjectURL(imgObjectUrls[qid]); } catch (e) {} delete imgObjectUrls[qid]; }
+            delete questionImages[qid];
+            // localStorage 里如果还有旧图，也一并删掉
+            try {
+                const raw = localStorage.getItem(bankDataKey('questionImages', bid));
+                if (raw) {
+                    const m = JSON.parse(raw) || {};
+                    if (m[qid]) {
+                        delete m[qid];
+                        localStorage.setItem(bankDataKey('questionImages', bid), JSON.stringify(m));
+                    }
+                }
+            } catch (e) {}
+            return idbDeleteImage(bid, qid).catch(function() {});
+        }
+
+        // 把某个题库在 localStorage 里的旧 base64 图片搬进 IndexedDB，全部成功后才删旧键
+        function migrateLegacyImagesToIdb(bankId) {
+            const legacy = readLegacyImageMap(bankId);
+            const keys = Object.keys(legacy);
+            if (!keys.length) return Promise.resolve(0);
+            let done = 0;
+            return keys.reduce(function(p, qid) {
+                return p.then(function() {
+                    const blob = dataURLtoBlob(legacy[qid]);
+                    if (!blob) return;
+                    return idbPutImage(bankId, qid, blob, blob.type).then(function() {
+                        done++;
+                        if (String(bankId) === String(currentBankId())) setImageFromBlob(qid, blob);
+                    });
+                });
+            }, Promise.resolve()).then(function() {
+                localStorage.removeItem(bankDataKey('questionImages', bankId));
+                return done;
+            });
+        }
+
+        // 从 IndexedDB 载入某个题库的全部图片到内存 questionImages
+        function loadImagesForBank(bid) {
+            const seq = ++imagesLoadSeq;
+            clearImageUrls();
+            // 先用旧版 localStorage 里的图垫底，保证马上能显示
+            const legacy = readLegacyImageMap(bid);
+            Object.keys(legacy).forEach(function(qid) { questionImages[qid] = legacy[qid]; });
+            if (!bid) { refreshImageUI(); return Promise.resolve(); }
+
+            return idbGetImagesByBank(bid).then(function(items) {
+                if (seq !== imagesLoadSeq) return;
+                (items || []).forEach(function(it) {
+                    if (it && it.blob) setImageFromBlob(it.qid, it.blob);
+                });
+                if (Object.keys(legacy).length) return migrateLegacyImagesToIdb(bid);
+            }).catch(function(err) {
+                console.warn('读取 IndexedDB 图片失败（保留 localStorage 里的旧图）：', err);
+            }).then(function() {
+                if (seq === imagesLoadSeq) refreshImageUI();
+            });
+        }
+
+        // 图片加载完成 / 图片变动后，刷新当前界面
+        function refreshImageUI() {
+            if (!appReady) return;
+            try {
+                if (document.getElementById('allQuestionsList')) displayAllQuestions();
+                if (!examInProgress && currentQuestions.length &&
+                    document.getElementById('quiz').classList.contains('active')) displayQuestions();
+                if (isOrderPractice && document.getElementById('order-practice').classList.contains('active')) showOrderQuestion();
+            } catch (e) { console.warn('刷新图片界面失败：', e); }
         }
 
         migrateLegacyScopedData();
@@ -2516,6 +3090,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
+            appReady = true;
             updateAllCounts();
             updateChapterOptions();
             updateTypeOptions();
@@ -2566,6 +3141,10 @@
             document.getElementById('uploadImgBtn').addEventListener('click', uploadImage);
             document.getElementById('removeImgBtn').addEventListener('click', removeImage);
             document.getElementById('exportImagesBtn').addEventListener('click', exportImages);
+            const imgZipInput = document.getElementById('imgZipInput');
+            if (imgZipInput) imgZipInput.addEventListener('change', handleImageZipFile);
+            const migrateImagesBtn = document.getElementById('migrateImagesBtn');
+            if (migrateImagesBtn) migrateImagesBtn.addEventListener('click', migrateLegacyImagesManual);
 
             document.getElementById('clearWrongQuestions').addEventListener('click', clearWrongQuestions);
             document.getElementById('clearExamHistory').addEventListener('click', clearExamHistory);
@@ -2604,6 +3183,26 @@
             displayExamHistory();
             updateWrongQuestionCount();
             reloadOrderPractice(true);
+            appReady = true;
+            // 内置题库：异步从 banks/ 加载，加载完后自动刷新界面
+            loadBuiltinBanks().then(function(res) {
+                const bid = getBuiltinActiveId();
+                let target = bid && bankState.banks.some(function(b) { return b.id === bid && b.builtin; }) ? bid : null;
+                // 没有记住内置题库的启用状态时：保留当前 activeId（若还有效），否则默认启用第一个题库
+                if (!target) {
+                    const curValid = bankState.banks.some(function(b) { return b.id === bankState.activeId; });
+                    if (!curValid) target = bankState.banks.length ? bankState.banks[0].id : null;
+                }
+                if (target) {
+                    bankState.activeId = target;
+                    const tb = bankState.banks.find(function(b) { return b.id === target; });
+                    setBuiltinActiveId(tb && tb.builtin ? target : null);
+                    applyBankChange();
+                } else {
+                    renderBankManager();
+                }
+            });
+            // IndexedDB 里的图片是异步载入的：载完后会自动刷新一次界面（loadImagesForBank 内部已处理）
         });
 
         // ============================================================
@@ -3427,38 +4026,36 @@
             });
             if (!exists) { showUploadMsg('题号不存在，请检查', 'danger'); return; }
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                questionImages[qid] = e.target.result;
-                localStorage.setItem(bankDataKey('questionImages', currentBankId()), JSON.stringify(questionImages));
-                showUploadMsg(`✅ 图片已添加到题号 ${qid}（已存入浏览器，可点击"导出所有图片"保存到本地）`, 'success');
+            showUploadMsg('正在保存图片……', 'success');
+            saveQuestionImage(qid, file).then(function(res) {
+                const where = res.via === 'indexeddb' ? 'IndexedDB' : 'localStorage（IndexedDB 不可用）';
+                showUploadMsg(`✅ 图片已添加到题号 ${qid}（已存入 ${where}，可点击"导出所有图片"保存到本地）`, 'success');
                 displayAllQuestions();
                 fileInput.value = '';
                 if (document.getElementById('quiz').classList.contains('active')) displayQuestions();
-            };
-            reader.readAsDataURL(file);
+            }).catch(function(err) {
+                showUploadMsg('❌ 保存图片失败：' + (err && err.message ? err.message : err), 'danger');
+            });
         }
 
         function removeImage() {
             const qid = document.getElementById('imgQuestionId').value.trim();
             if (!qid) { showUploadMsg('请输入题号', 'danger'); return; }
             if (questionImages[qid]) {
-                delete questionImages[qid];
-                localStorage.setItem(bankDataKey('questionImages', currentBankId()), JSON.stringify(questionImages));
-                showUploadMsg(`已移除题号 ${qid} 的图片`, 'success');
-                displayAllQuestions();
-                if (document.getElementById('quiz').classList.contains('active')) displayQuestions();
+                deleteQuestionImage(qid).then(function() {
+                    showUploadMsg(`已移除题号 ${qid} 的图片`, 'success');
+                    displayAllQuestions();
+                    if (document.getElementById('quiz').classList.contains('active')) displayQuestions();
+                });
             } else {
                 showUploadMsg(`题号 ${qid} 没有关联图片`, 'danger');
             }
         }
 
-        // ============================================================
-        // 导出图片为ZIP
-        // ============================================================
+        // 导出所有图片为 ZIP：从 IndexedDB 取 Blob，文件名为 {题号}.{扩展名}
         function exportImages() {
-            const imageKeys = Object.keys(questionImages);
-            if (imageKeys.length === 0) {
+            const qids = Object.keys(questionImages);
+            if (qids.length === 0) {
                 alert('没有已上传的图片可导出。请先上传图片。');
                 return;
             }
@@ -3468,22 +4065,279 @@
                 return;
             }
 
+            const bid = currentBankId();
             const zip = new JSZip();
             let count = 0;
-            imageKeys.forEach(key => {
-                const base64Data = questionImages[key];
-                const data = base64Data.split(',')[1];
-                const mime = base64Data.match(/data:image\/(.*?);/)[1];
-                const ext = mime === 'jpeg' ? 'jpg' : mime;
-                zip.file(`${key}.${ext}`, data, { base64: true });
-                count++;
-            });
+            let missing = 0;
 
-            zip.generateAsync({ type: 'blob' }).then(function(blob) {
-                saveAs(blob, 'parchment-images.zip');
-                alert(`成功导出 ${count} 张图片！\n解压后将图片放入 HTML 同级目录下的 images 文件夹即可。`);
+            Promise.all(qids.map(function(qid) {
+                const maybeBlob = questionImages[qid];
+                if (typeof maybeBlob === 'string' && maybeBlob.indexOf('data:') === 0) {
+                    const blob = dataURLtoBlob(maybeBlob);
+                    if (!blob) return Promise.resolve();
+                    const ext = (IMG_EXT_BY_MIME[blob.type] || 'png');
+                    zip.file(qid + '.' + ext, blob);
+                    count++;
+                    return Promise.resolve();
+                }
+                return idbGetImageBlob(bid, qid).then(function(item) {
+                    if (!item || !item.blob) { missing++; return; }
+                    const ext = IMG_EXT_BY_MIME[item.mime] || IMG_EXT_BY_MIME[item.blob.type] || 'png';
+                    zip.file(qid + '.' + ext, item.blob);
+                    count++;
+                }).catch(function() { missing++; });
+            })).then(function() {
+                if (!count) { alert('没有可导出的图片。'); return; }
+                return zip.generateAsync({ type: 'blob' }).then(function(blob) {
+                    saveAs(blob, 'parchment-images.zip');
+                    alert(`成功导出 ${count} 张图片！` + (missing ? `\n有 ${missing} 张读取失败已跳过。` : '') +
+                        '\n解压后将图片放入 HTML 同级目录下的 images 文件夹即可。');
+                });
             }).catch(function(err) {
                 alert('导出失败：' + err);
+            });
+        }
+
+        function idbGetImageBlob(bankId, qid) {
+            return openImgDb().then(function(db) {
+                return new Promise(function(resolve, reject) {
+                    const tx = db.transaction(IMG_STORE, 'readonly');
+                    const req = tx.objectStore(IMG_STORE).get(imgDbKey(bankId, qid));
+                    req.onsuccess = function() { resolve(req.result || null); };
+                    req.onerror = function() { reject(req.error); };
+                });
+            });
+        }
+
+        // ============================================================
+        // 图片 ZIP 批量导入：按文件名自动匹配题号
+        //   577.png / q0577.jpg / 577_题干.png  → 题号 577
+        //   1-1.png / 渗透测试-12.jpg          → 题号 1-1 / 渗透测试-12
+        // ============================================================
+        const IMG_ZIP_EXT = { png: 1, jpg: 1, jpeg: 1, jfif: 1, webp: 1, gif: 1, bmp: 1, svg: 1 };
+
+        // 把 zip 里的文件名解析成可能的题号（按优先级从高到低返回候选数组）
+        // 优先级：原样 → 去掉 q/Q 前缀 → 去掉前导零 → 按 _ / 空格 切掉后面的说明 → 最后才退到纯数字前缀
+        function imageNameToQidCandidates(fileName) {
+            const base = String(fileName || '').split('/').pop().split('\\').pop();
+            const dot = base.lastIndexOf('.');
+            const stem = dot > 0 ? base.slice(0, dot) : base;
+            const ext = dot > 0 ? base.slice(dot + 1).toLowerCase() : '';
+            if (!IMG_ZIP_EXT[ext]) return { ext: ext, candidates: [] };
+
+            const seen = {};
+            const out = [];
+            const add = function(c) {
+                const v = String(c == null ? '' : c).trim();
+                if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+            };
+            const addWithZeroStripped = function(v) {
+                add(v);
+                if (/^\d+$/.test(v)) {
+                    const z = v.replace(/^0+(?=\d)/, '');
+                    if (z !== v) add(z);
+                }
+            };
+
+            const stripped = stem.replace(/^[qQ]\s*[-_]?\s*/, '').trim();
+            addWithZeroStripped(stem);            // ① 原样（1-1、577）
+            if (stripped !== stem) addWithZeroStripped(stripped);   // ② 去掉 q/Q 前缀
+            // ③ 按 _ 或空格 切掉后面的说明文字（1-1_题干 → 1-1，577 题干 → 577）
+            ['_', ' '].forEach(function(sep) {
+                if (stem.indexOf(sep) > 0) {
+                    const left = stem.split(sep)[0].trim();
+                    addWithZeroStripped(left);
+                    const left2 = stripped.indexOf(sep) > 0 ? stripped.split(sep)[0].trim() : '';
+                    if (left2) addWithZeroStripped(left2);
+                }
+            });
+            // ④ 最后才退到「开头的纯数字」（577-1 → 577），作为兜底
+            const numHead = /^(\d+)/.exec(stem);
+            if (numHead) addWithZeroStripped(numHead[1]);
+
+            return { ext: ext, candidates: out };
+        }
+
+        function isZipNoiseEntry(path) {
+            const p = String(path || '');
+            if (p.endsWith('/')) return true;
+            const name = p.split('/').pop();
+            if (p.indexOf('__MACOSX') >= 0) return true;
+            if (name === '.DS_Store' || name === 'Thumbs.db' || name.indexOf('._') === 0) return true;
+            return false;
+        }
+
+        function compressImageBlob(blob, maxSide, quality) {
+            // 小图不压，省得折腾
+            if (blob.size < 60 * 1024) return Promise.resolve(blob);
+            return new Promise(function(resolve) {
+                const img = new Image();
+                const url = URL.createObjectURL(blob);
+                img.onload = function() {
+                    try {
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
+                        if (!w || !h) { URL.revokeObjectURL(url); resolve(blob); return; }
+                        const scale = Math.min(1, maxSide / Math.max(w, h));
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        canvas.toBlob(function(out) {
+                            URL.revokeObjectURL(url);
+                            if (out && out.size < blob.size) resolve(out);
+                            else resolve(blob);
+                        }, 'image/jpeg', quality);
+                    } catch (e) {
+                        URL.revokeObjectURL(url);
+                        resolve(blob);
+                    }
+                };
+                img.onerror = function() { URL.revokeObjectURL(url); resolve(blob); };
+                img.src = url;
+            });
+        }
+
+        function setImgZipProgress(text, isError) {
+            const el = document.getElementById('imgZipProgress');
+            if (!el) return;
+            el.className = 'img-progress' + (isError ? ' error' : '');
+            el.textContent = text || '';
+        }
+
+        function handleImageZipFile(event) {
+            const input = event.target;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (typeof JSZip === 'undefined') {
+                setImgZipProgress('JSZip 未加载，请检查网络或刷新页面。', true);
+                input.value = '';
+                return;
+            }
+
+            // 当前题库的所有题号
+            const knownIds = {};
+            Object.keys(questionData).forEach(function(ch) {
+                (questionData[ch] || []).forEach(function(q) { knownIds[String(q.id)] = true; });
+            });
+            const knownCount = Object.keys(knownIds).length;
+            if (!knownCount) { setImgZipProgress('当前没有题库，请先导入题库 JSON，再导入图片 ZIP。', true); input.value = ''; return; }
+
+            const doCompress = document.getElementById('imgZipCompress') ? document.getElementById('imgZipCompress').checked : true;
+            const doOverwrite = document.getElementById('imgZipOverwrite') ? document.getElementById('imgZipOverwrite').checked : true;
+
+            setImgZipProgress('正在读取压缩包……');
+            JSZip.loadAsync(file).then(function(zip) {
+                const entries = [];
+                zip.forEach(function(relPath, entry) {
+                    if (entry.dir) return;
+                    if (isZipNoiseEntry(relPath)) return;
+                    const parsed = imageNameToQidCandidates(relPath);
+                    if (!parsed.candidates.length) return;
+                    entries.push({ path: relPath, entry: entry, parsed: parsed });
+                });
+                if (!entries.length) {
+                    setImgZipProgress('压缩包里没找到图片（支持 png/jpg/jpeg/webp/gif/bmp/svg）。', true);
+                    return;
+                }
+
+                // 文件名 → 题号 匹配
+                const matched = [];
+                const unmatched = [];
+                const ambiguous = [];
+                entries.forEach(function(item) {
+                    let hit = null;
+                    for (let i = 0; i < item.parsed.candidates.length; i++) {
+                        const c = item.parsed.candidates[i];
+                        if (knownIds[c]) { hit = c; break; }
+                    }
+                    if (hit !== null) matched.push({ path: item.path, entry: item.entry, qid: hit });
+                    else unmatched.push(item.path);
+                });
+
+                // 同一题号多张图：按路径排序取最后一张
+                const byQid = {};
+                matched.forEach(function(m) { (byQid[m.qid] = byQid[m.qid] || []).push(m); });
+                Object.keys(byQid).forEach(function(qid) {
+                    if (byQid[qid].length > 1) {
+                        byQid[qid].sort(function(a, b) { return a.path < b.path ? -1 : a.path > b.path ? 1 : 0; });
+                        const winner = byQid[qid][byQid[qid].length - 1];
+                        ambiguous.push(qid + '：' + byQid[qid].map(function(x) { return x.path; }).join(' / ') + ' → 取 ' + winner.path);
+                        byQid[qid] = [winner];
+                    }
+                });
+
+                const tasks = [];
+                Object.keys(byQid).forEach(function(qid) { tasks.push(byQid[qid][0]); });
+
+                let done = 0;
+                let saved = 0;
+                let failed = 0;
+                const failedList = [];
+                const skippedExisting = [];
+
+                const chain = tasks.reduce(function(p, task) {
+                    return p.then(function() {
+                        setImgZipProgress(`正在导入图片：${done + 1} / ${tasks.length}（题号 ${task.qid}）`);
+                        if (!doOverwrite && questionImages[task.qid]) {
+                            skippedExisting.push(task.qid);
+                            done++;
+                            return;
+                        }
+                        return task.entry.async('blob').then(function(blob) {
+                            return doCompress ? compressImageBlob(blob, 1600, 0.82) : blob;
+                        }).then(function(blob) {
+                            return saveQuestionImage(task.qid, blob);
+                        }).then(function() {
+                            saved++;
+                        }).catch(function(err) {
+                            failed++;
+                            failedList.push(task.path + '（' + (err && err.message ? err.message : err) + '）');
+                        }).then(function() { done++; });
+                    });
+                }, Promise.resolve());
+
+                return chain.then(function() {
+                    refreshImageUI();
+                    const lines = [];
+                    lines.push(`✅ 匹配成功 ${matched.length} 个、实际写入 ${saved} 张` +
+                        (skippedExisting.length ? `（已配图跳过 ${skippedExisting.length} 张）` : '') +
+                        (failed ? `，失败 ${failed} 张` : ''));
+                    if (ambiguous.length) lines.push('同名/同题多张按文件名排序取了最后一张：\n  ' + ambiguous.slice(0, 20).join('\n  ') + (ambiguous.length > 20 ? `\n  ……共 ${ambiguous.length} 条` : ''));
+                    if (unmatched.length) lines.push(`未匹配到题号的文件 ${unmatched.length} 个：\n  ` + unmatched.slice(0, 30).join('\n  ') + (unmatched.length > 30 ? `\n  ……共 ${unmatched.length} 个` : ''));
+                    if (failedList.length) lines.push('写入失败：\n  ' + failedList.slice(0, 20).join('\n  '));
+                    setImgZipProgress(lines.join('\n'), failed > 0);
+                    if (saved > 0) {
+                        try {
+                            displayAllQuestions();
+                            if (!examInProgress && currentQuestions.length && document.getElementById('quiz').classList.contains('active')) displayQuestions();
+                        } catch (e) { console.warn('刷新图片界面失败：', e); }
+                    }
+                });
+            }).catch(function(err) {
+                setImgZipProgress('读取压缩包失败：' + (err && err.message ? err.message : err), true);
+            }).then(function() {
+                input.value = '';
+            });
+        }
+
+        // 手动把 localStorage 里遗留的旧图片搬到 IndexedDB（启动时也会自动做）
+        function migrateLegacyImagesManual() {
+            const bid = currentBankId();
+            if (!bid) { setImgZipProgress('当前没有启用的题库。', true); return; }
+            const legacy = readLegacyImageMap(bid);
+            const n = Object.keys(legacy).length;
+            if (!n) { setImgZipProgress('没有需要搬迁的旧图片（localStorage 里没有本题库的图片）。'); return; }
+            setImgZipProgress(`正在搬迁 ${n} 张旧图片到 IndexedDB……`);
+            migrateLegacyImagesToIdb(bid).then(function(done) {
+                setImgZipProgress(`✅ 已把 ${done} 张旧图片搬到 IndexedDB，localStorage 空间已释放。`);
+                displayAllQuestions();
+                if (document.getElementById('quiz').classList.contains('active')) displayQuestions();
+            }).catch(function(err) {
+                setImgZipProgress('搬迁失败：' + (err && err.message ? err.message : err), true);
             });
         }
 
