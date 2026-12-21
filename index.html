@@ -1239,54 +1239,6 @@
             background: var(--accent-tint);
         }
 
-        /* 内置题库（只读）：整行淡化，表示不可编辑 */
-        .bank-row-builtin {
-            opacity: 0.55;
-        }
-
-        .bank-row-builtin.bank-row-active {
-            opacity: 0.78;
-        }
-
-        .bank-row-builtin td {
-            color: var(--ink-soft);
-        }
-
-        .bank-badge-builtin {
-            color: var(--ink-mute);
-            border-color: var(--line-2);
-            background: var(--paper-2);
-        }
-
-        .bank-readonly-note {
-            display: inline-block;
-            margin-left: 4px;
-            font-size: 0.78rem;
-            color: var(--ink-mute);
-            white-space: nowrap;
-        }
-
-        .builtin-note {
-            margin: -8px 0 12px;
-            font-size: 0.86rem;
-            color: var(--ink-soft);
-            line-height: 1.8;
-        }
-
-        .builtin-note.error {
-            color: var(--warn-text);
-        }
-
-        .builtin-note code {
-            font-family: var(--mono);
-            font-size: 0.8rem;
-            padding: 1px 5px;
-            border-radius: 4px;
-            background: var(--card);
-            border: 1px solid var(--line);
-            color: var(--ink-2);
-        }
-
         .bank-badge {
             display: inline-block;
             padding: 0 7px;
@@ -1917,13 +1869,6 @@
                     想要分开管理时，把导入方式切到「新建一个题库」即可，之后能随时在列表里切换。
                     题库保存在本浏览器 localStorage 中，关闭页面、关闭浏览器再打开都还在；清理浏览器数据会丢失，建议定期导出备份。
                 </p>
-                <p class="bank-tip" style="margin-top:-8px;">
-                    <b>默认题库：</b>放在页面同级的 <code style="font-family:var(--mono);">banks/</code> 文件夹里的所有 JSON，
-                    打开页面时自动读取并<b>合并成一个「默认题库」</b>（按章节名合并，题号重编为「章节-序号」）；
-                    在列表中<b>淡化显示、不可重命名 / 删除 / 修改</b>，只能启用和导出。
-                </p>
-                <div id="builtinNote" class="builtin-note"></div>
-
                 <div class="bank-actions">
                     <label class="btn btn-primary" for="bankFileInput"><i class="fas fa-file-import"></i> 选择 JS / JSON 文件</label>
                     <input type="file" id="bankFileInput" accept=".js,.json,.txt,text/javascript,application/json" style="display:none;">
@@ -1981,7 +1926,7 @@
             multiple: 'multi', multichoice: 'multi', 'multi-choice': 'multi',
             fill: 'blank', blankfill: 'blank', 'fill-blank': 'blank'
         };
-        // 内置默认题库来自页面同级的 banks/ 文件夹，见 loadBuiltinBanks()
+        // 题库（题库数据在 localStorage，图片在 IndexedDB）
 
         function escapeHtml(text) {
             return String(text).replace(/[&<>"']/g, function(c) {
@@ -2157,7 +2102,7 @@
                     const st = JSON.parse(raw);
                     if (st && Array.isArray(st.banks)) {
                         st.banks = st.banks
-                            .filter(function(b) { return b && !b.builtin && b.id !== 'builtin_default' && b.id && b.data && typeof b.data === 'object'; })
+                            .filter(function(b) { return b && b.id && b.data && typeof b.data === 'object'; })
                             .map(function(b) {
                                 return {
                                     id: String(b.id),
@@ -2211,233 +2156,14 @@
 
         function persistBankState() {
             try {
-                // 内置题库不写入 localStorage：每次都从 banks/ 重新加载，避免占用 5MB 配额
-                const storable = Object.assign({}, bankState, {
-                    banks: bankState.banks.filter(function(b) { return !isBuiltinBankRecord(b); })
-                });
+                const storable = Object.assign({}, bankState);
                 if (!storable.activeId || !storable.banks.some(function(b) { return b.id === storable.activeId; })) {
-                    storable.activeId = null;
+                    storable.activeId = storable.banks.length ? storable.banks[0].id : null;
                 }
                 localStorage.setItem(BANKS_KEY, JSON.stringify(storable));
             } catch (e) {
                 throw new Error('保存失败（浏览器存储可能已满，约 5MB 上限）：' + e.message);
             }
-        }
-
-        function isBuiltinBank(id) {
-            const b = bankState.banks.find(function(x) { return x.id === id; });
-            return !!(b && b.builtin);
-        }
-
-        // 内置题库的启用状态记在单独的键里（内置题库本体不写入 localStorage）
-        const BUILTIN_ACTIVE_KEY = 'parchmentBuiltinActive_v1';
-
-        function getBuiltinActiveId() {
-            try { return localStorage.getItem(BUILTIN_ACTIVE_KEY) || null; } catch (e) { return null; }
-        }
-
-        function setBuiltinActiveId(id) {
-            try {
-                if (id) localStorage.setItem(BUILTIN_ACTIVE_KEY, id);
-                else localStorage.removeItem(BUILTIN_ACTIVE_KEY);
-            } catch (e) {}
-        }
-
-        function setBuiltinNote(html, isError) {
-            const el = document.getElementById('builtinNote');
-            if (!el) return;
-            el.innerHTML = html || '';
-            el.className = 'builtin-note' + (isError ? ' error' : '');
-        }
-
-        // ============================================================
-        // 内置默认题库：banks/ 文件夹里的所有 JSON / JS 合并成「一个只读题库」
-        //   ① banks/manifest.json 存在时按它列的文件（可选，用来指定顺序/显示名）
-        //   ② 没有 manifest 时读目录列表（本地静态服务通常会返回 HTML 索引）
-        // ============================================================
-        const BUILTIN_BANK_ID = 'builtin_default';
-        const BUILTIN_BANK_NAME = '默认题库';
-        const BUILTIN_DIR = 'banks/';
-
-        // 把一个 banks/ 里的文件解析成规范化题库
-        function parseBuiltinBankText(text) {
-            let data;
-            try {
-                data = JSON.parse(text);
-            } catch (e) {
-                // 兼容 JS 形式（window.PARCHMENT_QUESTIONS = {...}）
-                data = parseBankText(text);
-            }
-            return normalizeBank(data);
-        }
-
-        // 把相对路径解析成页面相对 URL（禁止跑出页面根目录）
-        function resolveBuiltinFileUrl(file) {
-            const f = String(file || '').replace(/^[\\/]+/, '');
-            if (/^(https?:)?\/\//i.test(f)) return f;
-            const parts = (BUILTIN_DIR + f).split(/[\\/]+/);
-            const out = [];
-            parts.forEach(function(p) {
-                if (p === '' || p === '.') return;
-                if (p === '..') { if (out.length) out.pop(); return; }
-                out.push(p);
-            });
-            return out.join('/');
-        }
-
-        // 请求 banks/ 里的文件：遇到 429（静态托管限流）时稍等再重试，最多重试 3 次
-        function fetchBuiltinText(url) {
-            let attempt = 0;
-            function run() {
-                attempt++;
-                return fetch(url, { cache: 'no-store' }).then(function(resp) {
-                    if ((resp.status === 429 || resp.status === 503) && attempt <= 3) {
-                        return new Promise(function(resolve) { setTimeout(resolve, 900 * attempt); }).then(run);
-                    }
-                    if (resp.status === 429) throw new Error('HTTP 429（被限流，稍后再试）');
-                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                    return resp.text();
-                });
-            }
-            return run();
-        }
-
-        // 读 banks/ 的目录列表（静态服务器的 HTML 索引页），取出其中的 .json / .js 文件名
-        function listBuiltinDirByHtml() {
-            return fetchBuiltinText(BUILTIN_DIR).then(function(html) {
-                const files = [];
-                const re = /href\s*=\s*["']([^"']+)["']/gi;
-                let m;
-                while ((m = re.exec(html))) {
-                    let href = m[1].split('#')[0].split('?')[0];
-                    try { href = decodeURIComponent(href); } catch (e) {}
-                    const name = href.split('/').pop();
-                    if (!name || !/\.(json|js)$/i.test(name)) continue;
-                    if (name.toLowerCase() === 'manifest.json') continue;
-                    if (files.indexOf(name) < 0) files.push(name);
-                }
-                return files;
-            });
-        }
-
-        function isBuiltinBankRecord(b) {
-            return !!(b && (b.builtin || b.id === BUILTIN_BANK_ID));
-        }
-
-        // 决定要加载哪些文件：目录列表里能看到的全都要（自动发现），
-        // manifest.json 用来指定显示名和顺序（可选）
-        // 先读 manifest（小文件）；它已经列出文件时就不再去请求 banks/ 目录索引，
-        // 少一次 404 请求，也能减少被静态托管限流（429）的概率
-        function discoverBuiltinFiles() {
-            const manifestP = fetchBuiltinText(BUILTIN_DIR + 'manifest.json')
-                .then(function(text) { return JSON.parse(text); })
-                .then(function(j) {
-                    let name = '';
-                    let list = [];
-                    if (Array.isArray(j)) list = j;
-                    else if (j && typeof j === 'object') {
-                        if (j.name) name = String(j.name);
-                        list = Array.isArray(j.files) ? j.files : (j.file ? [j.file] : []);
-                    }
-                    const files = list.map(function(it) {
-                        if (typeof it === 'string') return it;
-                        if (it && typeof it === 'object') return String(it.file || it.name || '');
-                        return '';
-                    }).map(function(s) { return s.trim(); }).filter(Boolean);
-                    return { name: name, files: files };
-                })
-                .catch(function() { return null; });
-
-            return manifestP.then(function(manifest) {
-                if (manifest && manifest.files.length) {
-                    return { name: manifest.name, files: manifest.files.slice(), from: 'manifest' };
-                }
-                // 没有 manifest（或没列出文件）时，退回到读目录列表自动发现
-                return listBuiltinDirByHtml().catch(function() { return []; }).then(function(listed) {
-                    const files = [];
-                    (listed || []).forEach(function(f) {
-                        if (files.indexOf(f) < 0) files.push(f);
-                    });
-                    return { name: manifest ? manifest.name : '', files: files, from: 'listing' };
-                });
-            });
-        }
-
-        function loadBuiltinBanks() {
-            return discoverBuiltinFiles().then(function(info) {
-                const files = info.files || [];
-                const failed = [];
-                const missing = [];
-                const rateLimited = [];
-                // 每次加载都重建内置题库（不写入 localStorage）
-                bankState.banks = bankState.banks.filter(function(b) { return !isBuiltinBankRecord(b); });
-
-                if (!files.length) {
-                    setBuiltinNote('未发现内置题库：把题库 JSON 放进页面同级的 <code>banks/</code> 文件夹，' +
-                        '刷新页面即可自动合并成一个题库（也可以放一个 <code>banks/manifest.json</code> 显式列出文件名）。' +
-                        '注意需通过 http(s) 访问页面，直接双击 file:// 打开时浏览器会拦截 fetch。');
-                    return { loaded: 0, total: 0, failed: failed, missing: missing };
-                }
-
-                return Promise.all(files.map(function(file) {
-                    const url = resolveBuiltinFileUrl(file);
-                    return fetchBuiltinText(url).then(function(text) {
-                        return { file: file, data: parseBuiltinBankText(text) };
-                    }).catch(function(err) {
-                        const msg = err && err.message ? err.message : String(err);
-                        if (/HTTP 429/.test(msg)) rateLimited.push(file);
-                        else if (/HTTP 404|Failed to fetch|HTTP 0|HTTP 403/.test(msg)) missing.push(file);
-                        else failed.push(file + '（' + msg + '）');
-                        return null;
-                    });
-                })).then(function(items) {
-                    const ok = items.filter(Boolean);
-                    // 合并成一个题库：同名章节合并，题号统一重编号为「章节-序号」避免不同文件题号冲突
-                    const merged = {};
-                    ok.forEach(function(it) {
-                        Object.keys(it.data).forEach(function(ch) {
-                            if (!merged[ch]) merged[ch] = [];
-                            it.data[ch].forEach(function(q) { merged[ch].push(q); });
-                        });
-                    });
-                    let total = 0;
-                    Object.keys(merged).forEach(function(ch) {
-                        merged[ch] = merged[ch].map(function(q, i) {
-                            return Object.assign({}, q, { id: ch + '-' + (i + 1), chapter: ch });
-                        });
-                        total += merged[ch].length;
-                    });
-
-                    if (total > 0) {
-                        bankState.banks.unshift({
-                            id: BUILTIN_BANK_ID,
-                            name: info.name || BUILTIN_BANK_NAME,
-                            createdAt: nowISO(),
-                            data: merged,
-                            imports: [],
-                            builtin: true,
-                            file: ok.map(function(it) { return it.file; }).join('，')
-                        });
-                        setBuiltinNote('已把 <code>banks/</code> 里的 <b>' + ok.length + '</b> 个文件合并为「' +
-                            escapeHtml(info.name || BUILTIN_BANK_NAME) + '」：共 <b>' + total + '</b> 题、' +
-                            Object.keys(merged).length + ' 个章节（只读）。' +
-                            (missing.length ? ' 未找到：' + escapeHtml(missing.join('、')) : '') +
-                            (failed.length ? '；<span class="error">加载失败 ' + failed.length + ' 个：' +
-                                escapeHtml(failed.join('；')) + '</span>' : '') +
-                            (rateLimited.length ? '；<span class="error">被限流 ' + rateLimited.length +
-                                ' 个（' + escapeHtml(rateLimited.join('、')) + '），稍后刷新页面即可</span>' : ''));
-                    } else if (rateLimited.length) {
-                        setBuiltinNote('<span class="error">内置题库暂时读取失败：服务器返回 429（请求过多被限流）。' +
-                            '这跟删除题库无关，等 1～2 分钟刷新页面就好。</span> ' +
-                            '<button class="btn btn-sm btn-secondary" onclick="loadBuiltinBanks().then(function(){ renderBankManager(); })">重试加载</button>', true);
-                    } else if (failed.length || missing.length) {
-                        setBuiltinNote('内置题库加载失败：' + escapeHtml(failed.concat(missing).join('；')), true);
-                    } else {
-                        setBuiltinNote('banks/ 文件夹里没有可用的题库文件。');
-                    }
-                    return { loaded: ok.length, total: total, failed: failed, missing: missing, rateLimited: rateLimited };
-                });
-            });
         }
 
         function uniqueBankName(base) {
@@ -2471,33 +2197,21 @@
                 const total = countBank(b.data);
                 const chapters = Object.keys(b.data).length;
                 const isActive = b.id === bankState.activeId;
-                const isBuiltin = !!b.builtin;
                 const time = String(b.createdAt || '').slice(0, 16).replace('T', ' ');
-                const rowCls = (isActive ? 'bank-row-active ' : '') + (isBuiltin ? 'bank-row-builtin' : '');
-                const badgeCls = 'bank-badge' + (isBuiltin ? ' bank-badge-builtin' : '');
-                const builtinLabel = isBuiltin
-                    ? '<span class="' + badgeCls + '">内置 · 只读</span>'
-                    : '';
-                const ops = isBuiltin
-                    ? '<button class="btn btn-sm btn-primary" onclick="activateBank(\'' + b.id + '\')"' +
-                      (isActive ? ' disabled' : '') + '>启用</button>' +
-                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'js\')">导出 JS</button>' +
-                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'json\')">导出 JSON</button>' +
-                      '<span class="bank-readonly-note">只读 · banks/ 合并（' +
-                      escapeHtml(b.file || '') + '）</span>'
-                    : '<button class="btn btn-sm btn-primary" onclick="activateBank(\'' + b.id + '\')"' +
-                      (isActive ? ' disabled' : '') + '>启用</button>' +
-                      '<button class="btn btn-sm btn-secondary" onclick="renameBank(\'' + b.id + '\')">重命名</button>' +
-                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'js\')">导出 JS</button>' +
-                      '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'json\')">导出 JSON</button>' +
-                      '<button class="btn btn-sm btn-danger" onclick="deleteBank(\'' + b.id + '\')">删除</button>';
+                const rowCls = isActive ? 'bank-row-active' : '';
+                const badgeCls = 'bank-badge';
+                const ops = '<button class="btn btn-sm btn-primary" onclick="activateBank(\'' + b.id + '\')"' +
+                    (isActive ? ' disabled' : '') + '>启用</button>' +
+                    '<button class="btn btn-sm btn-secondary" onclick="renameBank(\'' + b.id + '\')">重命名</button>' +
+                    '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'js\')">导出 JS</button>' +
+                    '<button class="btn btn-sm btn-secondary" onclick="exportBank(\'' + b.id + '\', \'json\')">导出 JSON</button>' +
+                    '<button class="btn btn-sm btn-danger" onclick="deleteBank(\'' + b.id + '\')">删除</button>';
                 rows += '<tr class="' + rowCls + '">' +
                     '<td>' + escapeHtml(b.name) +
-                    (isActive ? ' <span class="' + badgeCls + '">当前</span>' : '') + builtinLabel + '</td>' +
+                    (isActive ? ' <span class="' + badgeCls + '">当前</span>' : '') + '</td>' +
                     '<td data-label="题数">' + total + '</td>' +
                     '<td data-label="章节">' + chapters + '</td>' +
-                    '<td class="bank-time" data-label="' + (isBuiltin ? '来源' : '导入时间') + '">' +
-                    (isBuiltin ? '内置' : escapeHtml(time)) + '</td>' +
+                    '<td class="bank-time" data-label="导入时间">' + escapeHtml(time) + '</td>' +
                     '<td class="bank-ops">' + ops + '</td></tr>';
             });
             el.innerHTML = '<table class="bank-table bank-manage"><thead><tr>' +
@@ -2583,12 +2297,6 @@
                 const baseName = String(sourceName || '手工粘贴').replace(/\.(js|json|txt)$/i, '').slice(0, 40) || '未命名题库';
                 const current = activeBank();
 
-                if (mode === 'merge' && current && current.builtin) {
-                    setBankStatus('当前启用的是内置只读题库「' + current.name + '」，不能合并导入；' +
-                        '请把导入方式切到「新建一个题库」，或先启用一个自己的题库。', 'error');
-                    return;
-                }
-
                 if (mode === 'new' || !current) {
                     const bank = {
                         id: newBankId(),
@@ -2599,7 +2307,6 @@
                     };
                     bankState.banks.push(bank);
                     bankState.activeId = bank.id;
-                    setBuiltinActiveId(null);
                     persistBankState();
                     applyBankChange();
                     setBankStatus('已新建题库「' + bank.name + '」：' + Object.keys(data).length +
@@ -2631,20 +2338,14 @@
             const bank = bankState.banks.find(function(b) { return b.id === id; });
             if (!bank) return;
             bankState.activeId = id;
-            // 内置题库的启用状态记在单独的键里（题库本体不写入 localStorage）
-            setBuiltinActiveId(bank.builtin ? id : null);
             persistBankState();
             applyBankChange();
-            setBankStatus('已切换到「' + bank.name + '」。' + (bank.builtin ? '（内置只读题库）' : ''), 'ok');
+            setBankStatus('已切换到「' + bank.name + '」。', 'ok');
         }
 
         function renameBank(id) {
             const bank = bankState.banks.find(function(b) { return b.id === id; });
             if (!bank) return;
-            if (isBuiltinBankRecord(bank)) {
-                setBankStatus('内置只读题库「' + bank.name + '」不能重命名（改 banks/ 里的文件名或 manifest 即可）。', 'error');
-                return;
-            }
             const name = prompt('题库名称：', bank.name);
             if (name === null) return;
             const trimmed = name.trim();
@@ -2658,16 +2359,10 @@
         function deleteBank(id) {
             const bank = bankState.banks.find(function(b) { return b.id === id; });
             if (!bank) return;
-            if (isBuiltinBankRecord(bank)) {
-                setBankStatus('内置只读题库「' + bank.name + '」不能删除（要移除它，请从 banks/ 文件夹里删掉对应文件）。', 'error');
-                return;
-            }
             if (!confirm('删除题库「' + bank.name + '」（' + countBank(bank.data) + ' 题）？\n此操作不可恢复，建议先导出备份。')) return;
             bankState.banks = bankState.banks.filter(function(b) { return b.id !== id; });
             if (bankState.activeId === id) {
                 bankState.activeId = bankState.banks.length ? bankState.banks[0].id : null;
-                const nb = bankState.banks.find(function(b) { return b.id === bankState.activeId; });
-                setBuiltinActiveId(nb && nb.builtin ? nb.id : null);
             }
             // 连同该题库的错题 / 学习记录 / 图片一起清掉
             ['studyRecords', 'wrongQuestions', 'questionImages'].forEach(function(base) {
@@ -3258,24 +2953,6 @@
             updateWrongQuestionCount();
             reloadOrderPractice(true);
             appReady = true;
-            // 内置题库：异步从 banks/ 加载，加载完后自动刷新界面
-            loadBuiltinBanks().then(function(res) {
-                const bid = getBuiltinActiveId();
-                let target = bid && bankState.banks.some(function(b) { return b.id === bid && b.builtin; }) ? bid : null;
-                // 没有记住内置题库的启用状态时：保留当前 activeId（若还有效），否则默认启用第一个题库
-                if (!target) {
-                    const curValid = bankState.banks.some(function(b) { return b.id === bankState.activeId; });
-                    if (!curValid) target = bankState.banks.length ? bankState.banks[0].id : null;
-                }
-                if (target) {
-                    bankState.activeId = target;
-                    const tb = bankState.banks.find(function(b) { return b.id === target; });
-                    setBuiltinActiveId(tb && tb.builtin ? target : null);
-                    applyBankChange();
-                } else {
-                    renderBankManager();
-                }
-            });
             // IndexedDB 里的图片是异步载入的：载完后会自动刷新一次界面（loadImagesForBank 内部已处理）
         });
 
