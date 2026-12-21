@@ -939,6 +939,33 @@
             border-left-color: var(--bad);
         }
 
+        .history-item.has-wrong {
+            border-color: var(--line);
+            border-left-color: var(--bad-line);
+            background: var(--card);
+        }
+
+        .history-wrong-count,
+        .exam-wrong-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--bad-text);
+            background: transparent;
+            border: 0;
+            border-radius: 999px;
+            padding: 1px 0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .exam-review-wrong {
+            border-color: var(--line) !important;
+            border-left: 3px solid var(--bad-line) !important;
+            background: var(--card) !important;
+        }
+
         /* ---------- 图片上传 / 相册 ---------- */
         .image-upload-area {
             background: var(--paper-2);
@@ -2372,6 +2399,7 @@
         let examStartTime = null;
         let currentExamId = null;
         let practiceStartTime = null;
+        let examReviewWrongIds = new Set();
 
         // ★★★ 更健壮的初始化，确保 examHistory 永远存在 ★★★
         // 错题 / 学习记录 / 图片都按题库 id 分桶，切换题库时互不串台
@@ -2652,6 +2680,7 @@
                 toggle.innerHTML = '<i class="fas fa-moon"></i> <span id="themeLabel">深色模式</span>';
                 localStorage.setItem('theme', 'light');
             }
+            displayChapterProgress();
         }
 
         // ============================================================
@@ -2863,20 +2892,25 @@
             }
 
             const wrongCount = wrongQuestions[question.id] || 0;
-            const wrongBadge = wrongCount > 0 ? `<span class="wrong-count">错${wrongCount}次</span>` : '';
+            const isExamReviewWrong = examReviewWrongIds.has(String(question.id));
+            const wrongBadge = isExamReviewWrong
+                ? `<span class="exam-wrong-badge"><i class="fas fa-circle-exclamation"></i> 本次答错</span>`
+                : (wrongCount > 0 ? `<span class="wrong-count">错${wrongCount}次</span>` : '');
+            if (isExamReviewWrong) div.classList.add('exam-review-wrong');
 
             let imgHtml = '';
             const storedImg = questionImages[question.id];
             if (storedImg) {
                 imgHtml =
-                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
+                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
             } else {
                 const imgPathJpg = `images/${question.id}.jpg`;
                 const imgPathPng = `images/${question.id}.png`;
-                imgHtml = `<div class="question-image-wrapper">
+                imgHtml = `<div class="question-image-wrapper" style="display:none">
             <img src="${imgPathJpg}" alt="题目图片" class="question-image" 
-                 onerror="var self=this; self.onerror=function(){self.parentElement.style.display='none';}; self.src='${imgPathPng}';" 
-                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);" loading="lazy">
+                 onload="this.parentElement.style.display='block';" 
+                 onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${imgPathPng}';}" 
+                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
         </div>`;
             }
 
@@ -3105,6 +3139,7 @@
                 examTimer = null;
             }
             examInProgress = true;
+            examReviewWrongIds = new Set();
             currentExamId = Date.now().toString();
             examStartTime = Date.now();
             const count = parseInt(document.getElementById('examQuestionCount').value);
@@ -3178,6 +3213,7 @@
             let correct = 0,
                 score = 0,
                 total = currentQuestions.length;
+            const examWrongIds = [];
 
             currentQuestions.forEach(q => {
                 const uid = q.id;
@@ -3195,8 +3231,10 @@
                     isCorrect = userAns.toLowerCase() === correctAns.toLowerCase();
                 }
                 if (isCorrect) { correct++;
-                    score += q.score; if (wrongQuestions[uid]) delete wrongQuestions[uid]; } else { wrongQuestions[
-                        uid] = (wrongQuestions[uid] || 0) + 1; }
+                    score += q.score; if (wrongQuestions[uid]) delete wrongQuestions[uid]; } else {
+                    examWrongIds.push(uid);
+                    wrongQuestions[uid] = (wrongQuestions[uid] || 0) + 1;
+                }
                 updateStudyRecord(uid, isCorrect, q.chapter);
             });
 
@@ -3216,6 +3254,7 @@
                 timeLimit: parseInt(document.getElementById('examTimeLimit').value) * 60,
                 passed,
                 questions: currentQuestions.map(q => q.id),
+                wrongQuestions: examWrongIds,
                 userAnswers: examUserAnswers
             };
             if (!studyRecords.examHistory) studyRecords.examHistory = [];
@@ -3399,14 +3438,15 @@
                 const storedImg = questionImages[q.id];
                 if (storedImg) {
                     imgHtml =
-                        `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
+                        `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
                 } else {
                     const jpg = `images/${q.id}.jpg`;
                     const png = `images/${q.id}.png`;
-                    imgHtml = `<div class="question-image-wrapper">
+                    imgHtml = `<div class="question-image-wrapper" style="display:none">
         <img src="${jpg}" alt="题目图片" class="question-image" 
-             onerror="var self=this; self.onerror=function(){self.parentElement.style.display='none';}; self.src='${png}';" 
-             onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);" loading="lazy">
+             onload="this.parentElement.style.display='block';" 
+             onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${png}';}" 
+             onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
     </div>`;
                 }
 
@@ -3537,7 +3577,9 @@
             exams.slice().reverse().forEach((exam, idx) => {
                 const date = new Date(exam.date);
                 const accuracy = exam.totalCount > 0 ? Math.round((exam.correctCount / exam.totalCount) * 100) : 0;
-                html += `<div class="history-item ${exam.passed?'passed':'failed'}" onclick="viewExamHistory('${String(exam.id)}')" style="cursor:pointer;">
+                const wrongCount = Math.max(0, (exam.totalCount || 0) - (exam.correctCount || 0));
+                const wrongSummary = wrongCount > 0 ? `<span class="history-wrong-count"><i class="fas fa-circle-exclamation"></i> 错题 ${wrongCount} 题</span>` : `<span style="color:var(--ok-text);font-weight:600;"><i class="fas fa-circle-check"></i> 全部正确</span>`;
+                html += `<div class="history-item ${exam.passed?'passed':'failed'}${wrongCount > 0 ? ' has-wrong' : ''}" onclick="viewExamHistory('${String(exam.id)}')" style="cursor:pointer;">
     <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
         <div><div style="font-weight:600;">考试 ${exams.length - idx}</div><div style="font-size:0.9rem;color:var(--ink-soft);">${date.toLocaleDateString()} ${date.toLocaleTimeString().substring(0,5)}</div></div>
         <div style="text-align:right;"><div style="font-size:1.5rem;font-weight:bold;color:${exam.passed?'var(--ok)':'var(--bad)'};">${exam.score}</div><div style="font-size:0.9rem;color:var(--ink-soft);">/${exam.total}分</div></div>
@@ -3547,6 +3589,7 @@
         <div><div style="color:var(--ink-soft);">用时</div><div style="font-weight:600;">${formatTime(exam.timeUsed)}</div></div>
         <div><div style="color:var(--ink-soft);">状态</div><div style="font-weight:600;">${exam.passed?'通过':'未通过'}</div></div>
     </div>
+    <div style="margin-top:12px;">${wrongSummary}</div>
 </div>`;
             });
             container.innerHTML = html;
@@ -3603,6 +3646,16 @@
 
             currentQuestions = questions;
             const userAns = record.userAnswers || {};
+            examReviewWrongIds = new Set((record.wrongQuestions || questions.filter(q => {
+                const answer = userAns[q.id] || '';
+                if (q.type === 'single' || q.type === 'judge') return answer !== String(q.answer);
+                if (q.type === 'multi') {
+                    const actual = answer ? answer.split(',').sort().join(',') : '';
+                    const expected = (Array.isArray(q.answer) ? q.answer : String(q.answer).split(',')).map(String).sort().join(',');
+                    return actual !== expected;
+                }
+                return String(answer).toLowerCase() !== String(q.answer).toLowerCase();
+            }).map(q => String(q.id))).map(String));
 
             document.getElementById('examInstructions').style.display = 'none';
             const examContent = document.getElementById('examContent');
@@ -3646,6 +3699,7 @@
             currentQuestions = [];
             userAnswers = {};
             examInProgress = false;
+            examReviewWrongIds = new Set();
 
             document.getElementById('examInstructions').scrollIntoView({ behavior: 'smooth' });
         }
@@ -3786,20 +3840,25 @@
     `;
 
             const wrongCount = wrongQuestions[question.id] || 0;
-            const wrongBadge = wrongCount > 0 ? `<span class="wrong-count">错${wrongCount}次</span>` : '';
+            const isExamReviewWrong = examReviewWrongIds.has(String(question.id));
+            const wrongBadge = isExamReviewWrong
+                ? `<span class="exam-wrong-badge"><i class="fas fa-circle-exclamation"></i> 本次答错</span>`
+                : (wrongCount > 0 ? `<span class="wrong-count">错${wrongCount}次</span>` : '');
+            if (isExamReviewWrong) div.classList.add('exam-review-wrong');
 
             let imgHtml = '';
             const storedImg = questionImages[question.id];
             if (storedImg) {
                 imgHtml =
-                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
+                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
             } else {
                 const imgPathJpg = `images/${question.id}.jpg`;
                 const imgPathPng = `images/${question.id}.png`;
-                imgHtml = `<div class="question-image-wrapper">
+                imgHtml = `<div class="question-image-wrapper" style="display:none">
             <img src="${imgPathJpg}" alt="题目图片" class="question-image" 
-                 onerror="var self=this; self.onerror=function(){self.parentElement.style.display='none';}; self.src='${imgPathPng}';" 
-                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);" loading="lazy">
+                 onload="this.parentElement.style.display='block';" 
+                 onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${imgPathPng}';}" 
+                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
         </div>`;
             }
 

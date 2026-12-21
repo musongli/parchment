@@ -2842,14 +2842,15 @@
             const storedImg = questionImages[question.id];
             if (storedImg) {
                 imgHtml =
-                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
+                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
             } else {
                 const imgPathJpg = `images/${question.id}.jpg`;
                 const imgPathPng = `images/${question.id}.png`;
-                imgHtml = `<div class="question-image-wrapper">
+                imgHtml = `<div class="question-image-wrapper" style="display:none">
             <img src="${imgPathJpg}" alt="题目图片" class="question-image" 
-                 onerror="var self=this; self.onerror=function(){self.parentElement.style.display='none';}; self.src='${imgPathPng}';" 
-                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);" loading="lazy">
+                 onload="this.parentElement.style.display='block';" 
+                 onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${imgPathPng}';}" 
+                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
         </div>`;
             }
 
@@ -3276,9 +3277,9 @@
                     if (s && s.answered > 0) { answered++; if (s.correct > 0) correct++; }
                 });
                 const pct = questions.length > 0 ? Math.round((answered / questions.length) * 100) : 0;
-                const color = 'var(--accent)';
-                
-                
+                let color = 'var(--bad)';
+                if (pct >= 80) color = 'var(--ok)';
+                else if (pct >= 60) color = 'var(--warn)';
                 html += `<div style="margin-bottom:20px;">
                     <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
                         <span style="font-weight:600;">${ch} (${questions.length}题)</span>
@@ -3377,14 +3378,15 @@
                 const storedImg = questionImages[q.id];
                 if (storedImg) {
                     imgHtml =
-                        `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
+                        `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
                 } else {
                     const jpg = `images/${q.id}.jpg`;
                     const png = `images/${q.id}.png`;
-                    imgHtml = `<div class="question-image-wrapper">
+                    imgHtml = `<div class="question-image-wrapper" style="display:none">
         <img src="${jpg}" alt="题目图片" class="question-image" 
-             onerror="var self=this; self.onerror=function(){self.parentElement.style.display='none';}; self.src='${png}';" 
-             onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);" loading="lazy">
+             onload="this.parentElement.style.display='block';" 
+             onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${png}';}" 
+             onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
     </div>`;
                 }
 
@@ -3788,14 +3790,15 @@
             const storedImg = questionImages[question.id];
             if (storedImg) {
                 imgHtml =
-                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
+                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
             } else {
                 const imgPathJpg = `images/${question.id}.jpg`;
                 const imgPathPng = `images/${question.id}.png`;
-                imgHtml = `<div class="question-image-wrapper">
+                imgHtml = `<div class="question-image-wrapper" style="display:none">
             <img src="${imgPathJpg}" alt="题目图片" class="question-image" 
-                 onerror="var self=this; self.onerror=function(){self.parentElement.style.display='none';}; self.src='${imgPathPng}';" 
-                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);" loading="lazy">
+                 onload="this.parentElement.style.display='block';" 
+                 onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${imgPathPng}';}" 
+                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
         </div>`;
             }
 
