@@ -1794,8 +1794,8 @@
                     <label class="btn btn-primary" for="bankFileInput"><i class="fas fa-file-import"></i> 选择 JS / JSON 文件</label>
                     <input type="file" id="bankFileInput" accept=".js,.json,.txt,text/javascript,application/json" style="display:none;">
                     <select id="bankImportMode" class="bank-mode" title="导入方式">
-                        <option value="merge" selected>合并到当前题库</option>
-                        <option value="new">新建一个题库</option>
+                        <option value="merge">合并到当前题库</option>
+                        <option value="new" selected>新建一个题库</option>
                     </select>
                 </div>
 
@@ -2156,6 +2156,8 @@
         }
 
         function applyBankChange() {
+            // 记下切库前属于哪个题库，用来判断是不是「换库」
+            const bankSwitched = loadedBankId !== null && loadedBankId !== currentBankId();
             // 切库前把当前库的记录写回自己的桶，再装载新库的记录
             persistBankScopedData();
             syncActiveData();
@@ -2169,12 +2171,8 @@
             generateRandomQuiz();
             displayExamHistory();
             updateWrongQuestionCount();
-            if (!countBank(questionData)) {
-                const oc = document.getElementById('orderQuestionContainer');
-                if (oc) {
-                    oc.innerHTML = '<div class="no-data"><i class="fas fa-inbox"></i><p>题库为空，请到「题库管理」导入题目</p></div>';
-                }
-            }
+            // 顺序练习里存的是旧题库的题目对象：切库 / 导入 / 删除后必须重建，否则还停在旧题上
+            reloadOrderPractice(bankSwitched);
             if (document.getElementById('question-list') &&
                 document.getElementById('question-list').classList.contains('active')) {
                 displayAllQuestions();
@@ -2605,13 +2603,7 @@
             displayAllQuestions();
             displayExamHistory();
             updateWrongQuestionCount();
-            if (countBank(questionData) > 0) {
-                document.getElementById('orderChapter').value = 'all';
-                startOrderPractice();
-            } else {
-                document.getElementById('orderQuestionContainer').innerHTML =
-                    '<div class="no-data"><i class="fas fa-inbox"></i><p>题库为空，请到「题库管理」导入题目</p></div>';
-            }
+            reloadOrderPractice(true);
         });
 
         // ============================================================
@@ -3659,6 +3651,29 @@
             }
         }
 
+        // 题库变化（切换 / 导入 / 合并 / 删除）后重建顺序练习：
+        // 不清掉的话 orderQuestions 还指着旧题库的题目，界面自然「换了库题目不变」
+        function reloadOrderPractice(resetChapter) {
+            orderQuestions = [];
+            orderCurrentIndex = 0;
+            orderUserAnswers = {};
+            isOrderPractice = false;
+            const inputEl = document.getElementById('orderQuestionId');
+            if (inputEl) inputEl.value = '';
+            const container = document.getElementById('orderQuestionContainer');
+            if (!container) return;
+            if (!countBank(questionData)) {
+                container.innerHTML = '<div class="no-data"><i class="fas fa-inbox"></i><p>题库为空，请到「题库管理」导入题目</p></div>';
+                return;
+            }
+            const chapterEl = document.getElementById('orderChapter');
+            if (chapterEl) {
+                const chapterMissing = chapterEl.value !== 'all' && !questionData[chapterEl.value];
+                if (resetChapter || chapterMissing) chapterEl.value = 'all';
+            }
+            startOrderPractice();
+        }
+
         // 开始顺序练习
         function startOrderPractice() {
             const chapter = document.getElementById('orderChapter').value;
@@ -3717,7 +3732,7 @@
             if (orderUserAnswers[qid] !== undefined) {
                 showOrderAnswer(qid);
             }
-            container.scrollIntoView({ behavior: 'smooth' });
+            if (container.offsetParent !== null) container.scrollIntoView({ behavior: 'smooth' });
         }
 
         function buildOrderQuestionElement(question, index) {
