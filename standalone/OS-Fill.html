@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f5">
+<title>演算本 · 操作系统填空练习</title>
+<style>*{box-sizing:border-box} 
+:root{
+ --back:#f4f6f6;--card:#fff;--ink:#182c35;--body:#30444c;--mute:#63757b;--line:#dfe6e6;--soft:#f4f7f7;--green:#08745e;--deep:#075d4c;--paper:#fcfdfc;--grid:#d5dfdf;--tint:#e4f4ee;--edge:#bfdfd1;--red:#b34238;--bad:#fff1ee;--orange:#955d16;--sun:#fff6de;--focus:#ace8d3;--shadow:0 4px 16px -11px #14363a28,0 1px 2px #19393506;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;--r:16px;color-scheme:light
+}
+:root[data-theme=dark]{
+ --back:#0f191d;--card:#162429;--ink:#e1eeeb;--body:#c2d3d3;--mute:#94abae;--line:#2c4046;--soft:#203137;--green:#73dbc0;--deep:#aeefd8;--paper:#142227;--grid:#395058;--tint:#183f36;--edge:#326758;--red:#ff9d94;--bad:#422826;--orange:#f2cd8a;--sun:#372f20;--focus:#245c50;--shadow:none;color-scheme:dark
+}
+body{margin:0;color:var(--ink);background:var(--back);font:15px/1.58 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{background:none;border:none;display:inline-flex;gap:7px;justify-content:center;align-items:center;padding:0;font-size:14px;font-weight:550;line-height:1.3;transition:background .15s,color .15s,border-color .15s}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:16px;letter-spacing:.01em;font-weight:680;display:flex;align-items:center;gap:8px}h3{font-size:15px;font-weight:650}i{display:inline-flex}svg.ico{width:18px;height:18px;flex:none;vertical-align:middle}
+.wrap{max-width:1520px;padding:0 clamp(20px,3.2vw,52px);margin:0 auto}
+.mast{background:var(--card);border-bottom:1px solid var(--line)}
+.mast .wrap,.brand,.headActions,.line,.navigator,.tags,.numbers,.crumb,.arrows,.bottomRow,.tabs,.actions,.padBar,.deckFoot{display:flex;align-items:center}
+.mast .wrap,.line,.numbers,.deckFoot{justify-content:space-between;gap:10px}
+.mast .wrap{height:73px}.brand{gap:12px;white-space:nowrap}.brand strong{font-size:22px;letter-spacing:.04em}.brandSub{color:var(--mute);font-size:15px;margin-left:5px;padding-left:17px;border-left:1px solid var(--line)}
+.headActions{gap:12px}.saveState{font-size:12px;color:var(--mute);margin-right:10px;display:flex;align-items:center;gap:6px}
+.saveState:before{content:"";width:6px;height:6px;background:#36ae86;border-radius:50%}.saveState.warn:before{background:#db9937}
+.icon,.lite,.primary,.insert,.keypad button,.bordered{border-radius:9px}
+.icon{height:34px;width:34px;color:var(--mute);flex:none}
+.lite{padding:9px 12px;color:var(--body);font-size:13px}.link{color:var(--green);font-size:13px;min-height:30px}.link .ico{width:16px;height:16px}
+.primary{padding:12px 20px;background:#08745e;color:#fff;min-height:44px;letter-spacing:.015em}
+.bordered,.mast .lite{border:1px solid var(--line)}
+@media(hover:hover){button.icon:hover,button.lite:hover,button.key:hover,.padBar button:hover{color:var(--ink);background:var(--soft)}button.link:hover{color:var(--deep);text-decoration:underline}button.primary:hover{background:#075c4a}}
+.workspace{display:grid;grid-template-columns:204px minmax(0,1fr) minmax(316px,28%);gap:clamp(18px,2vw,32px);align-items:start;padding-top:26px;padding-bottom:34px}
+main,.tools,.card{min-width:0}main:focus{outline:none}
+.deck{position:sticky;top:18px;display:flex;flex-direction:column;max-height:calc(100dvh - 42px);padding:1px 0 12px}
+.deck>.line{padding-left:4px}.deck .line #shuffle{margin-left:auto}.numbers{font-size:12px;color:var(--mute);padding:15px 4px 7px;font-variant-numeric:tabular-nums}.numbers b{font-size:16px;color:var(--green)}
+.meter{height:6px;border-radius:99px;display:flex;overflow:hidden;gap:3px;margin:0 4px 21px;background:transparent;flex:none}.meter b{background:var(--line);flex:1}.meter .yes{background:#1fa47a}.meter .no{background:#da886e}
+.filters{position:relative;margin:0 2px 10px}.filters select{width:100%;height:38px;border-radius:9px;color:var(--ink);padding:0 32px 0 12px;appearance:none;background:var(--card);border:1px solid var(--line);font-size:13px}.filters i{pointer-events:none;position:absolute;top:10px;right:10px;color:var(--mute)}
+#questions{flex:1;overflow:auto;scrollbar-width:thin;padding:0 2px;scrollbar-color:var(--line) transparent}
+.navgroup{text-transform:uppercase;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mute);margin:18px 8px 7px}
+.qnav{display:flex;align-items:center;text-align:left;width:100%;padding:11px 9px;border-radius:10px;gap:9px;border:1px solid transparent;color:var(--body);margin:2px 0;line-height:1.48;font-weight:500}
+.qnav:hover{background:var(--card)}.qnav.active{background:var(--tint);color:var(--deep);border-color:var(--edge);font-weight:640}
+.qnav .num{font:600 12px var(--mono);opacity:.72}.qnav .qlabel{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.qnav .qstat{border:1.5px solid var(--line);height:15px;width:15px;display:flex;align-items:center;justify-content:center;border-radius:50%;flex:none}.qnav.active .qstat{border-color:var(--green);box-shadow:inset 0 0 0 3px var(--tint);background:var(--green)}
+.qnav .qstat.yes,.qnav .qstat.no{box-shadow:none;background:var(--green);color:var(--card);border:0}.qnav .qstat.no{background:var(--red)}.qnav .ico{width:12px;height:12px;stroke-width:2.5}.qnav .fav{color:var(--orange)}
+.deckFoot{font-size:12px;color:var(--mute);margin:18px 6px 0;padding:12px 2px 0;border-top:1px solid var(--line)}
+.navigator{height:36px;margin:0 1px 15px;gap:8px}.crumb{color:var(--mute);font-size:13px;min-width:0;gap:10px}.crumb b{color:var(--body);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumb #source{padding-left:10px;white-space:nowrap;border-left:1px solid var(--line);font-size:12px}.arrows{margin-left:auto;gap:4px;flex:none}.arrows .icon{border:1px solid var(--line);width:31px;height:31px;background:var(--card)}.arrows #index{font:600 13px var(--mono);min-width:66px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.problem{padding:clamp(20px,2vw,32px)}.problem>.line:first-child{margin-top:-5px}
+.tags{gap:12px;flex-wrap:wrap}.kind{background:var(--tint);border-radius:6px;color:var(--green);font-size:12px;font-weight:650;padding:4px 10px}
+#tag,.fine,.bottomRow{color:var(--mute);font-size:12px}
+#star[aria-pressed=true]{color:#d59822}#star[aria-pressed=true] svg,.fav svg{fill:currentColor}
+h1{font-size:clamp(22px,1.85vw,29px);line-height:1.36;letter-spacing:-.025em;margin:13px 0 11px;font-weight:720}
+#stem{font-size:16px;line-height:1.87;color:var(--body);overflow-wrap:anywhere;white-space:pre-line}
+.hole{display:inline-block;min-width:5em;vertical-align:baseline;border-bottom:1.5px dashed var(--green);padding:0 6px;margin:0 3px;line-height:1.35;text-align:center;color:var(--green);font-size:.84em}
+.tableShell{border:1px solid var(--line);overflow:auto;margin:17px 0 9px;border-radius:11px}
+table{border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;width:100%;font-size:14px}
+th{font-size:12px;font-weight:550;color:var(--mute);white-space:nowrap;background:var(--soft)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}
+td{color:var(--body);height:38px}td[data-edit]{padding:5px 4px;width:19%}
+td input{background:var(--paper);border:1px solid var(--line);width:100%;min-width:48px;max-width:82px;border-radius:6px;padding:5px 2px;text-align:center;font:14px var(--mono)}
+td input::placeholder{color:var(--mute);opacity:.45}
+.pid{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--mono);color:var(--ink)}.pid:before{content:"";width:8px;height:8px;border-radius:3px;background:var(--pc);flex:none}
+.subtle{color:var(--mute);font-size:12px;line-height:1.65}.tableHelp{flex-wrap:wrap;gap:3px}
+#lab:not(:empty){border-top:1px solid var(--line);padding-top:15px;margin-top:16px}.labTitle{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}.labTitle b{display:inline-flex;align-items:center;gap:7px;font-weight:600}.labTitle .icon{width:28px;height:28px}
+#timeline{display:flex;flex-direction:column;padding:14px 0 7px}.track{height:34px;border-radius:6px;display:flex;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px var(--step)),var(--soft);overflow:hidden}
+.slice{display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;font:bold 12px var(--mono);background:var(--pc);border-right:1px solid var(--paper)}
+.ticks{position:relative;height:22px;color:var(--mute);font:11px var(--mono)}.ticks span{position:absolute;top:6px;transform:translateX(-50%)}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chips button{padding:7px 13px;border-radius:7px;border:1px solid var(--line);background:var(--card)}.chips button:hover{border-color:var(--pc)}.chips .link{margin-left:auto;padding:6px 2px;border:0;font-size:12px}
+#answerForm{border-top:1px solid var(--line);padding-top:19px;margin-top:22px}.answerHead{margin-bottom:13px;align-items:baseline}.answerHead span{text-align:right}
+#fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#fields .field:only-child{grid-column:1/-1}
+.field{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0}
+.field label{font-size:13px;color:var(--body);font-weight:550}
+.entry{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;min-height:46px;overflow:hidden;padding:0 12px 0 0;background:var(--paper)}
+.entry input{min-width:0;width:100%;font-size:16px;background:transparent;border:0;outline:0;padding:11px 12px;line-height:1.4}.entry input::placeholder,#expr::placeholder,#notes::placeholder{color:var(--mute);opacity:.72;font-size:13px}.entry span{font-size:12px;color:var(--mute);white-space:nowrap}
+.entry:focus-within,td input:focus,.screen:focus-within{outline:0;border-color:var(--green);box-shadow:0 0 0 3px var(--tint)}
+.entry.good{background:var(--tint);border-color:var(--edge)}.entry.error{border-color:var(--red);background:var(--bad)}
+.entry.good span{color:var(--green)}.entry.error span{color:var(--red)}
+#fields.range{display:flex;align-items:center;gap:12px}#fields.range strong{flex:none;font:600 18px var(--mono)}.range .field{flex:1}.range input{text-align:center}
+.answerBar{margin-top:16px;gap:8px}.answerBar .lite{padding:10px 7px}.answerBar .primary{margin-left:auto}
+.message,#feedback{font-size:14px;line-height:1.75;padding:13px 15px;margin-top:13px;border-radius:10px;white-space:pre-line;background:var(--sun);color:var(--orange)}
+#feedback.good{color:var(--deep);background:var(--tint)}#feedback.error{color:var(--red);background:var(--bad)}
+#explain{margin-top:20px;padding:20px 0 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#explain h3{color:var(--green);margin-bottom:10px}#explain ol{margin:14px 0 0;padding-left:22px;color:var(--body);font-size:14px;line-height:1.8}#explain li{padding-left:3px;margin:8px 0;white-space:pre-line}#explain li::marker{font-weight:bold;color:var(--green)}
+.resultRow{display:flex;gap:8px;flex-wrap:wrap}.resultRow span{background:var(--tint);color:var(--deep);padding:6px 10px;border-radius:6px;font-size:14px}
+.bottomRow{gap:14px;margin:12px 3px 0;flex-wrap:wrap}.bottomRow #history{margin-right:auto}.bottomRow #redo{color:var(--mute)}
+
+.tools{display:flex;flex-direction:column;gap:16px;position:sticky;top:14px}
+@media(min-width:981px) and (max-height:800px){.tools{position:static}}
+.toolHead{padding:14px 18px;min-height:55px}.toolHead h2{font-size:15px}.toolHead h2 i{color:var(--green)}.tabs{background:var(--soft);border-radius:8px;padding:3px;margin-left:auto}.tabs button{font-size:12px;padding:5px 11px;color:var(--mute);border-radius:6px}.tabs button[aria-pressed=true]{background:var(--card);color:var(--green);box-shadow:0 1px 4px #12252110}
+.toolHead .icon{width:26px;height:28px}.toolHead .link{margin-left:auto}
+.scratch{overflow:hidden;display:flex;flex-direction:column}
+.paper{background-color:var(--paper);background-image:radial-gradient(circle,var(--grid) 1px,transparent 1.2px);background-size:18px 18px;border-block:1px solid var(--line);position:relative;height:clamp(180px,27vh,330px);min-height:110px}
+#notes,#ink{position:absolute;inset:0;width:100%;height:100%;background:none;border:none;outline:none;color:var(--ink)}
+#notes{resize:none;padding:15px 18px;font:15px/27px var(--mono);word-break:break-word}#ink{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#ink path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.padBar{padding:7px 10px;gap:4px}.padBar .icon{width:29px;height:30px}.padBar .ico{width:16px;height:16px}
+#symbols,#pens{display:flex;gap:2px;margin-right:auto;align-items:center}#symbols button{font:15px var(--mono);height:30px;width:27px;color:var(--body);border-radius:6px}
+#pens button{width:29px;height:29px;border-radius:50%;border:1px solid transparent}#pens button[data-color]:before{content:"";width:14px;height:14px;background:var(--pen);border-radius:50%}#pens button.active{border-color:var(--green);color:var(--green);background:var(--tint)}
+.calc{padding:0 16px 16px}.calc .toolHead{padding:11px 1px}
+.screen{background:var(--soft);border:1px solid var(--line);padding:8px 12px 5px;border-radius:10px;font-variant-numeric:tabular-nums}
+#expr{display:block;outline:0;width:100%;height:26px;border:0;background:none;text-align:right;font:15px var(--mono)}
+#result{font:600 clamp(20px,1.6vw,25px)/1.4 var(--mono);overflow-wrap:anywhere;text-align:right;letter-spacing:-.03em}#result.invalid{font:13px/1.6 inherit;color:var(--orange);font-size:12px}#ansKey{font:600 12px var(--mono)}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;gap:6px}
+.keypad .key{border:1px solid var(--line);height:clamp(35px,4.45vh,45px);font:600 16px var(--mono);border-radius:8px}
+.keypad .fn{background:var(--soft);color:var(--body);border:0;font-size:15px}.keypad .op{background:var(--tint);color:var(--green);font-size:18px;border:0}.keypad .eq{background:#08745e;color:white;border:0;font-size:19px}.keypad .eq:hover{background:#075c4a;color:white}.keypad .key:active{transform:scale(.93)}
+.keypad .ac{color:var(--red)}
+.insert{margin-top:10px;min-height:37px;display:flex;width:100%;color:var(--green);border:1px solid var(--edge);font-size:13px;background:var(--tint)}.insert:hover{border-color:var(--green)}
+.mobileBar,.mobileClose,.onlySmall{display:none}
+#warning{padding:8px 18px;text-align:center;background:var(--sun);color:var(--orange);font-size:13px}
+dialog{max-width:min(465px,calc(100% - 28px));padding:22px 24px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 80px #172a3033;margin:auto}
+dialog p{line-height:1.8;font-size:14px;color:var(--body);margin:12px 0}
+dialog::backdrop{background:#0d242b60;backdrop-filter:blur(3px)}
+.actions{gap:10px;flex-wrap:wrap}.actions button{min-height:40px}
+.oldnote{margin-top:21px;padding-top:17px;border-top:1px solid var(--line)}
+#importStatus{font-size:13px;color:var(--green)}
+#toast{position:fixed;z-index:90;bottom:22px;left:50%;transform:translateX(-50%);color:white;background:#153e36;border-radius:10px;padding:10px 18px;font-size:14px;max-width:90%;width:max-content;box-shadow:var(--shadow)}
+.shade{position:fixed;inset:0;background:#10202b44;z-index:20}
+body.big .tools{position:static}body.big .scratch{display:flex;position:fixed;z-index:40;inset:4vh max(16px,7vw);max-height:92dvh;box-shadow:0 20px 80px #0d222833}body.big .paper{flex:1;height:auto}
+@media(max-width:1210px){.workspace{grid-template-columns:177px minmax(0,1fr) 308px;gap:16px}.wrap{padding-inline:18px}.problem{padding:20px}th,td{padding:8px 6px}.qnav{gap:6px;padding-inline:6px}.chips button{padding-inline:9px}}
+@media(max-width:1080px){.workspace{grid-template-columns:minmax(0,1fr) 320px;max-width:980px}.onlySmall{display:inline-flex}#openDeck{border:1px solid var(--line);background:var(--card);padding:7px 10px}
+.deck{display:none;position:fixed;inset:0 auto 0 0;z-index:30;width:min(300px,89vw);background:var(--card);padding:18px;max-height:none;box-shadow:20px 0 60px #1b444528}
+body.showDeck .deck{display:flex}.qnav{padding:12px}.deckFoot{padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:840px){
+ .wrap{padding-inline:14px}.mast .wrap{height:61px}.brand{gap:8px}.brand svg{width:32px;height:32px}.brand strong{font-size:19px}.brandSub{font-size:13px;padding-left:10px;margin-left:1px}
+ .workspace{display:block;max-width:720px;padding-block:14px calc(88px + env(safe-area-inset-bottom))}
+ .navigator{margin-bottom:12px}.crumb{font-size:12px}.headActions{gap:5px}.saveState{margin-right:4px}.mast .lite{padding:8px;border:0}.mast .lite span{display:none}
+ .problem{padding:20px}.tools{display:none}.mobileBar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:15;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);justify-content:space-around;box-shadow:0 -2px 12px #162c3006}
+ .mobileBar button{flex:1;font-size:13px;min-height:44px;color:var(--body)}.mobileBar button:last-child{color:var(--green);background:var(--tint);border-radius:9px}
+ .mobileClose{display:inline-flex}
+ body.showPad .tools,body.showCalc .tools,body.big .tools{display:block;position:static}
+ body.showPad .calc,body.showCalc .scratch,body.big .calc{display:none}
+ .tools .card{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:35;max-height:84dvh;overflow-y:auto;box-shadow:0 -6px 35px #16313628;border-radius:20px 20px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+ .tools .scratch{padding-bottom:env(safe-area-inset-bottom)}.tools .paper{height:clamp(145px,38dvh,355px)}
+ body.big .scratch{inset:4dvh 6px;border-radius:16px;max-height:92dvh}
+ .screen #expr,td input,#notes{font-size:16px}.keypad .key{height:clamp(32px,5.1dvh,50px)}
+ .bottomRow #next{display:none}#toast{bottom:calc(env(safe-area-inset-bottom) + 64px)}
+ body.showCalc .shade,body.showPad .shade{background:#1734381f}
+}
+@media(max-width:560px){
+ .wrap{padding-inline:11px}.mast .wrap{padding-inline:14px}.problem{padding:17px 15px}.crumb b{display:none}.crumb #source{border:none;padding-left:2px}.navigator{gap:6px}
+ h1{font-size:23px;letter-spacing:0}#stem{font-size:15px;line-height:1.85}
+ th{font-size:11px}th,td{padding:7px 3px}td{font-size:13px}td[data-edit]{padding:4px 2px;width:18%}td input{min-width:37px;padding:6px 0;font-size:14px}
+ .pid{font-size:12px;gap:4px}.pid:before{height:6px;width:6px}.line.tableHelp{gap:0}
+ .answerHead{gap:5px}.answerHead .fine{max-width:68%;font-size:11px}.answerBar .primary{padding-inline:13px}.answerBar .lite{padding-inline:2px}.answerBar{gap:13px}
+ .chips{gap:6px}.chips button{padding:8px 10px}.chips .link{margin-left:0}.slice{font-size:10px}
+ .entry{padding-right:7px}.entry input{padding:11px 8px}.field label{font-size:12px}.entry input::placeholder{font-size:12px}
+ .bottomRow{margin-top:11px}.mobileBar button{gap:5px}.arrows #index{min-width:54px;font-size:12px}
+ .tags{gap:7px}.brandSub{font-size:12px}.saveState{font-size:11px}.mast .wrap{gap:4px}
+}
+@media(max-width:370px){.saveState{display:none}.problem{padding-inline:12px}.mobileBar button{font-size:12px}.answerBar{gap:9px}.brandSub{font-size:12px}.crumb #source{font-size:11px}.arrows{gap:2px}#fields:not(.range){grid-template-columns:1fr}.chips button{padding:7px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.averageTools{display:flex;gap:15px;align-items:center;margin:8px 0 5px;padding:4px 11px;border-radius:8px;background:var(--soft);flex-wrap:wrap}
+.averageTools span{margin-right:auto}.averageTools button{font-size:12px}
+.meter .seen{background:var(--mute)}.qstat.seen{border-color:var(--mute);color:var(--mute)}
+#lab .chips button:not([disabled]):not(.link){border-color:var(--pc)}
+#lab .chips button:focus-visible{outline-offset:1px}
+#lab .chips button:not([disabled]):not(.link):active{background:var(--soft)}
+#ansKey:disabled{opacity:.55}button,input,textarea{min-width:0}
+#exercise{overflow-wrap:break-word}
+#dataDialog{max-height:90dvh;overflow-y:auto}
+@media(max-width:560px){.averageTools{gap:6px;padding-inline:7px}.averageTools button,.averageTools span{font-size:11px}.tags{font-size:13px}#lab .chips .link{padding-inline:0}.tableHelp .link{font-size:12px}#symbols button{width:clamp(21px,7vw,28px)}.arrows .icon{height:34px;width:34px}td input{font-size:16px}}
+@media(min-width:841px){.tools{max-height:calc(100dvh - 28px);overflow:auto;scrollbar-width:thin}.tools .scratch,.tools .calc{flex-shrink:0}body.big .tools{overflow:visible;max-height:none}}
+.saveState,.headActions,.toolHead h2,.tags,.labTitle b,.navigator button,.arrows,.main .link,.toolHead .link,.tableHelp .link,.answerBar button,.mobileBar button{white-space:nowrap}
+.arrows,.headActions,.labTitle b,.saveState,.toolHead h2,.mast button{flex-shrink:0}
+.tags{row-gap:5px}
+#question-progress{display:none}
+#notes:focus-visible{box-shadow:inset 0 0 0 2px var(--tint)}
+#exercise .link,#exercise .lite,#exercise .primary{white-space:nowrap}
+#answerForm,#fields,.field,#feedback,#explain,td input{scroll-margin:16px 0 100px}
+.track{border:1px solid var(--line);background-color:var(--soft)}
+@media(max-width:840px){
+ #question-progress{display:block;height:3px;position:absolute;top:-2px;left:0;background:var(--green);border-radius:0 3px 3px 0}
+ .workspace{padding-top:9px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ .navigator{margin-bottom:9px}
+ .problem{padding-block:14px}
+ .problem h1{margin-block:8px}
+ #stem{line-height:1.73}
+ #given .tableShell{margin-block:10px 4px}
+ .tableHelp{gap:0 5px}
+ #lab:not(:empty){margin-top:9px;padding-top:9px}
+ #timeline{padding:8px 0 4px}
+ .track{height:31px}
+ #answerForm{margin-top:13px;padding-top:13px}
+ .answerHead{margin-bottom:8px}
+ .answerBar{margin-top:11px}
+ .paper,#paper{min-height:118px}
+ .padBar{gap:2px;padding-inline:7px}
+ #symbols{gap:0}
+ .labTitle b{font-size:13px}.labTitle .subtle{font-size:11px}
+}
+@media(max-width:359px){
+ .navigator{gap:4px}.arrows #index{min-width:46px;font-size:11px}
+ .mobileBar button{gap:4px}.mobileBar .ico{width:16px}
+ .tools .toolHead{padding-inline:12px;gap:5px}.tabs button{padding-inline:9px}
+ .chips{gap:4px}.chips button{padding-inline:6px}
+ .line.tableHelp .link{font-size:11px}.tableHelp .subtle{font-size:11px}
+ #symbols button{font-size:14px}
+}
+
+/* 分组作答与计算过程 */
+.sectionHead,.part,.averageTools,.sheetTabs,.tokens,.divide{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.part{grid-column:1/-1;justify-content:space-between;padding:9px 0 0;border-top:1px dashed var(--line);margin-top:5px;font-size:14px;color:var(--green)}
+.part:first-child{margin:0;border-top:none;padding:0}
+#fields .wide,#fields.one .field{grid-column:1/-1}
+#fields .wide input,.seekLine,.tokens,.divide input,.referenceName{font-variant-numeric:tabular-nums}
+#fields .wide .entry{padding-right:8px}
+#fields .entry .ico{width:16px;height:16px}
+#fields .entry span:empty{display:none}
+.sheetTabs{margin-top:10px;gap:6px}
+.sheetTabs button,.tokens button,.tokens span{background:var(--soft);border:1px solid var(--line);font-size:13px;color:var(--body);padding:7px 12px;border-radius:8px}
+.sheetTabs button[aria-pressed="true"],.tokens button:not([disabled]):hover{background:var(--tint);color:var(--green);border-color:var(--edge)}
+#extraWork .tableShell,#memWork .tableShell{margin-block:10px 6px}
+#extraWork td[data-edit]{width:25%}
+#extraWork td input{max-width:120px}
+#extraWork .averageTools button,.part .link{font-size:12px}
+#extraWork .averageTools{column-gap:10px}
+#lab .labTitle button{flex:none}
+.divide{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(62px,.55fr) auto;margin:11px 0 6px;gap:10px}
+.divide input{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 10px;width:100%;font:15px var(--mono);min-width:0}
+.divide button{background:var(--tint);border-radius:8px;padding:10px 14px}
+#hexResult{text-align:right;color:var(--green);margin-bottom:4px;font:13px var(--mono)}
+.tokens{margin:10px 0 12px;gap:6px}
+.tokens span,.tokens button{font:600 14px var(--mono);padding:7px 10px;min-width:29px;text-align:center}
+.tokens button{background:var(--card);border-color:var(--edge);padding:10px 13px;color:var(--green)}
+.tokens button:disabled{background:var(--soft);color:var(--mute);text-decoration:line-through}
+.seekLine{margin:10px 0 5px;border-left:3px solid var(--green);background:var(--soft);border-radius:5px;padding:10px 12px;color:var(--body);font-size:14px;line-height:1.8}
+.trace th,.trace td{padding:4px 3px;min-width:42px;font-size:12px;white-space:nowrap;height:32px}
+.trace td[data-edit]{width:auto}.trace td input{width:39px;min-width:31px;height:34px}
+.trace th:first-child,.trace td:first-child{position:sticky;left:0;background:var(--soft);z-index:1;padding:6px;min-width:46px;border-right:1px solid var(--line)}
+.memoryStep{width:38px;height:32px;border-radius:6px;color:var(--body);background:var(--soft);font-size:12px}
+.flag1{color:var(--orange);background:var(--sun)}.flag2{color:var(--green);background:var(--tint)}.flag3{color:var(--red);background:var(--bad)}
+.reference{margin-top:18px}
+.reference .tableShell{margin-top:10px}
+.referenceName{font-size:13px;color:var(--body);font-weight:600;margin:10px 0 6px}
+.chartScroll{overflow-x:auto;scrollbar-width:thin;max-width:100%}
+.chartScroll .track{height:29px;background:var(--soft)}
+.chartScroll .vacant{background:var(--soft)!important;color:var(--mute)}
+.resultRow span{max-width:100%;overflow-wrap:anywhere}
+#question-progress{transition:width .18s ease}
+#questions{min-height:60px;overscroll-behavior:contain}
+#lab:empty{display:none}
+#filter{background-position:right center}
+#lab .tokens,#lab .labTitle{overflow-wrap:anywhere}
+#exercise .tags{min-width:0}
+#fields .field label{overflow-wrap:anywhere}
+@media(min-width:570px){#fields.thirds{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){
+ .sheetTabs button{font-size:12px;padding:7px 9px}.divide{gap:6px}.divide input{font-size:16px;padding:8px 6px}
+ .divide button{padding-inline:10px}.tokens button{padding:10px 12px}
+ .tokens span{min-width:25px;padding:7px;font-size:13px}
+ .part{padding-top:8px}.tableShell{scrollbar-width:thin}
+ #fields.thirds .field:last-child{grid-column:1/-1}
+ #fields .field.wide{grid-column:1/-1}
+ #extraWork .averageTools{column-gap:7px}
+ #extraWork .averageTools button{font-size:11px}
+ #lab .tokens{gap:5px}.divide input::placeholder{font-size:12px}
+ .memoryStep{height:37px}
+ .navgroup{margin-top:14px}.qnav{padding-block:10px}
+ #extraWork td input{min-width:30px}
+}
+@media(max-height:520px){.deck{padding-top:5px;padding-bottom:6px}.deckFoot{display:none}.meter{margin-bottom:6px}.numbers{padding-block:1px}.filters{margin-bottom:2px}}
+
+</style>
+</head>
+<body>
+<header class="mast">
+ <div class="wrap">
+  <div class="brand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="11" fill="#087763"/><g fill="none" stroke="#dbffe7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 21h4l4 9 7-20h9"/><path d="M22 25l7-7m-7 0 7 7" stroke-width="2.1"/></g></svg><strong>演算本</strong><span class="brandSub">操作系统</span></div>
+  <div class="headActions"><div class="saveState" id="saved" role="status">本机保存</div>
+   <button class="lite" id="dataBtn" title="导入或导出进度"><i data-i="save"></i><span>进度备份</span></button>
+   <button class="icon" id="theme" aria-label="切换深浅色" title="切换深浅色"><i data-i="moon"></i></button>
+  </div>
+ </div>
+</header>
+<div id="warning" role="alert" hidden></div>
+<div class="wrap workspace">
+ <div class="shade" id="shade" hidden></div>
+ <aside class="deck" id="deck" aria-label="练习目录">
+   <div class="line"><h2>练习目录</h2><button id="shuffle" class="icon" aria-label="随机一题" title="随机一题"><i data-i="shuffle"></i></button><button class="icon onlySmall" aria-label="关闭目录" id="closeDeck"><i data-i="x"></i></button></div>
+   <div class="numbers"><span><b id="done">0</b> / <span id="total">22</span> 已练</span><span id="acc">正确 0</span></div>
+   <div id="meter" class="meter"></div>
+   <div class="filters"><select aria-label="筛选题目" id="filter"><option value="all">全部题目</option><option value="added">本次新增（17 题）</option><option value="进程管理">进程管理</option><option value="存储管理">存储管理</option><option value="磁盘调度">磁盘调度</option><option value="calc">全部计算题</option><option value="text">概念题</option><option value="wrong">只看错题</option><option value="star">我的收藏</option><option value="new">还没做过</option></select><i data-i="down"></i></div>
+   <nav id="questions"></nav>
+   <div class="deckFoot"><span id="scope"></span><button id="resetFilter" class="link" hidden>显示全部</button></div>
+ </aside>
+ <main id="exercise" tabindex="-1">
+  <div class="line navigator">
+   <button id="openDeck" class="lite onlySmall"><i data-i="list"></i>目录</button>
+   <div class="crumb"><b id="topic"></b><span id="source"></span></div>
+   <div class="arrows"><button class="icon" id="back" aria-label="上一题" title="上一题"><i data-i="left"></i></button><span id="index"></span><button class="icon" id="forward" aria-label="下一题" title="下一题"><i data-i="right"></i></button></div>
+  </div>
+  <article class="card problem">
+   <div class="line"><div class="tags"><span class="kind" id="kind"></span><span id="tag"></span></div><button id="star" class="icon" title="收藏题目" aria-label="收藏题目" aria-pressed="false"><i data-i="star"></i></button></div>
+   <h1 id="title"></h1><p id="stem"></p>
+   <div id="given"></div>
+   <div id="lab"></div>
+   <form id="answerForm" autocomplete="off">
+    <div class="line answerHead"><h3>填写答案</h3><span class="fine" id="ansNote"></span></div>
+    <div id="fields"></div>
+    <div class="line answerBar"><button class="lite" type="button" id="hint"><i data-i="bulb"></i>提示</button>
+     <button type="button" id="solution" class="lite">看解析</button>
+     <button id="check" class="primary" type="submit"><i data-i="check"></i>核对答案</button>
+    </div>
+    <div id="clue" class="message" hidden></div>
+    <div id="feedback" aria-live="polite" hidden></div>
+   </form>
+   <section id="explain" hidden></section>
+  </article>
+  <div class="bottomRow"><span id="history"></span><button class="link" id="redo"><i data-i="redo"></i>重做</button><button id="next" class="link">下一题<i data-i="right"></i></button></div>
+ </main>
+ <aside class="tools" id="toolbox" aria-label="演算工具">
+  <section class="card scratch" id="scratch">
+   <div class="line toolHead"><h2><i data-i="pen"></i>草稿纸</h2><div class="tabs"><button id="typing" aria-pressed="true">打字</button><button id="drawing" aria-pressed="false">手写</button></div><button id="expand" class="icon" aria-label="放大草稿" title="放大或还原"><i data-i="expand"></i></button><button class="icon mobileClose" aria-label="收起草稿"><i data-i="x"></i></button></div>
+   <div id="paper" class="paper">
+    <textarea id="notes" spellcheck="false" aria-label="本题草稿" placeholder="在这里列式，换题后自动保留…"></textarea>
+    <svg id="ink" viewBox="0 0 800 510" role="img" aria-label="本题手写草稿" preserveAspectRatio="none" hidden></svg>
+   </div>
+   <div class="padBar"><div id="symbols"></div><div id="pens" hidden><button data-color="ink" aria-label="墨色笔"></button><button data-color="green" aria-label="绿色笔"></button><button data-color="red" aria-label="红色笔"></button><button class="icon" id="rubber" aria-label="逐笔擦除" title="逐笔擦除"><i data-i="eraser"></i></button></div>
+    <button id="undo" class="icon" title="撤销" aria-label="撤销"><i data-i="undo"></i></button><button id="trash" class="icon" title="清空当前草稿" aria-label="清空当前草稿"><i data-i="trash"></i></button>
+   </div>
+  </section>
+  <section class="card calc" id="calc">
+   <div class="line toolHead"><h2><i data-i="calc"></i>计算器</h2><button id="toPaper" class="link">记到草稿</button><button class="icon mobileClose" aria-label="收起计算器"><i data-i="x"></i></button></div>
+   <div class="screen"><input id="expr" aria-label="输入算式" placeholder="输入算式，支持括号、乘方、十六进制" autocorrect="off" spellcheck="false" autocomplete="off"><div class="line"><button class="link" id="ansKey" aria-label="使用上次结果" title="使用上次结果">Ans</button><output id="result">0</output></div><div id="hexResult" class="subtle" hidden></div></div>
+   <div class="keypad" id="keys"></div>
+   <button id="toField" class="insert"><i data-i="arrow"></i><span>填入答案</span></button>
+  </section>
+ </aside>
+</div>
+<div class="mobileBar">
+ <div id="question-progress" aria-hidden="true"></div>
+ <button id="mobList"><i data-i="list"></i>目录</button><button id="mobPad"><i data-i="pen"></i>草稿纸</button><button id="mobCalc"><i data-i="calc"></i>计算器</button><button id="mobNext">下一题<i data-i="right"></i></button>
+</div>
+<dialog id="dataDialog" aria-labelledby="dataTitle">
+ <div class="line"><h2 id="dataTitle">进度与草稿</h2><button class="icon" id="closeData" aria-label="关闭"><i data-i="x"></i></button></div>
+ <p id="dataSummary"></p>
+ <p>记录保存在当前浏览器。换设备、移动文件或清理浏览器前，建议先导出备份。导入时按题号合并，同一题保留最近编辑的版本。</p>
+ <div class="actions"><button class="primary" id="saveData"><i data-i="save"></i>导出备份</button><button class="lite bordered" id="readData"><i data-i="up"></i>导入备份</button><input type="file" id="backupFile" hidden accept=".json,application/json"></div>
+ <section class="oldnote"><h3>原操作系统题库</h3><p>可导入客观题版的进度 JSON，接续拆分前的填空记录。原题库的记录不会被改写。</p><button class="link" id="sameSite">检查同一网站的旧记录</button></section>
+ <div id="importStatus" role="status"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="bankData">[{"id":"17-4","title":"时间片轮转调度","topic":"综合练习","tag":"时间片 2","hint":"先画时间轴，记录每个进程最后一次运行结束的时刻。周转时间 = 完成时刻 − 到达时刻，带权周转时间 = 周转时间 ÷ 运行时间。","steps":["时间片为 2。按照原题答案采用的约定，若进程到达时恰好有另一进程用完时间片，新到达的进程先入队，时间片用完且尚未完成的进程随后入队。","依次运行 P1（0–2）、P2（2–4）、P1（4–6）、P3（6–7）、P2（7–9）、P4（9–11）、P1（11–12）、P4（12–14）、P4（14–16）。P3 只需要 1 个时间单位，运行完就切换。","按 P1 至 P4 的顺序，完成时刻为 12、9、7、16。各自减去到达时刻，周转时间为 12、7、3、11。","平均周转时间 = (12 + 7 + 3 + 11) ÷ 4 = 8.25。","各进程的周转时间先除以各自的运行时间，再求平均。平均带权周转时间 = (12/5 + 7/4 + 3/1 + 11/6) ÷ 4 = 2.245833… ≈ 2.25。最后一步再四舍五入。"],"kind":"calc","stem":"对表中 4 个进程进行轮转调度，时间片大小为 2。求平均周转时间和平均带权周转时间，保留两位小数。","answer":"8.25,2.25","fields":[{"label":"平均周转时间","answer":"8.25","precision":2},{"label":"平均带权周转时间","answer":"2.25","precision":2}],"rr":{"rows":[[0,5],[2,4],[4,1],[5,6]],"quantum":2,"sequence":[0,1,0,2,1,3,0,3,3],"finish":[12,9,7,16]},"rule":"若进程到达时恰逢时间片用完，新进程先入队。","section":"进程管理"},{"id":"10-15","title":"信号量的取值范围","topic":"5.6 进程同步与互斥","tag":"P、V 操作","hint":"记录型信号量允许出现负值。从初值开始，每执行一次 P 操作减 1，每执行一次 V 操作加 1。","steps":["最多允许 4 个进程进入，因此信号量初值是 4。无人占用时达到最大值 4。","15 个进程都执行了 P 操作、尚无进程释放时，S = 4 − 15 = −11。此时有 4 个进程进入，另有 11 个进程等待。","所以 −11 ≤ S ≤ 4。负值的绝对值表示等待中的进程数。"],"kind":"calc","stem":"15 个进程共享同一程序段，每次最多允许 4 个进程进入。若用 P、V 操作进行同步，记录型信号量 S 的取值范围是多少？","answer":"-11≤S≤4","fields":[{"label":"最小值","answer":"-11"},{"label":"最大值","answer":"4"}],"bounds":true,"section":"进程管理"},{"id":"5.2-17","title":"四种调度算法对比","topic":"5.2 进程调度","section":"进程管理","tag":"5.2 课后作业","stem":"5 个作业在时刻 0 按 1、2、3、4、5 的顺序到达单处理器。分别用 FCFS、RR（时间片为 1）、SJF 和非抢占式优先级调度，求执行顺序、平均周转时间和平均带权周转时间。优先级数值越小越优先，同级按到达顺序。结果保留 1 位小数。","kind":"calc","extra":true,"fields":[{"label":"执行顺序","form":"process","precision":0,"group":"FCFS","wide":true,"answer":"12345"},{"label":"平均周转时间","form":"num","precision":1,"group":"FCFS","answer":"13.4"},{"label":"平均带权周转时间","form":"num","precision":1,"group":"FCFS","answer":"7.3"},{"label":"执行顺序","form":"rrseq","precision":0,"group":"RR","wide":true,"answer":"123451351515151"},{"label":"平均周转时间","form":"num","precision":1,"group":"RR","answer":"9.2"},{"label":"平均带权周转时间","form":"num","precision":1,"group":"RR","answer":"2.8"},{"label":"执行顺序","form":"process","precision":0,"group":"SJF","wide":true,"answer":"24351"},{"label":"平均周转时间","form":"num","precision":1,"group":"SJF","answer":"7"},{"label":"平均带权周转时间","form":"num","precision":1,"group":"SJF","answer":"1.7"},{"label":"执行顺序","form":"process","precision":0,"group":"非抢占式优先级","wide":true,"answer":"25134"},{"label":"平均周转时间","form":"num","precision":1,"group":"非抢占式优先级","answer":"12"},{"label":"平均带权周转时间","form":"num","precision":1,"group":"非抢占式优先级","answer":"6.4"}],"hint":"到达时刻都是 0，完成时刻就是周转时间。RR 每次用完一个时间片，把未完成的作业放到队尾。最后只剩一个作业时，原图把它连续运行的时间合成一段。","steps":["按作业 1 至 5 的顺序列出周转时间。平均带权周转时间等于各自的周转时间除以各自的运行时间后再求平均。","FCFS 按提交顺序执行。周转时间为 10、11、13、14、19。平均周转时间为 67 ÷ 5 = 13.4，平均带权周转时间为 7.26 ≈ 7.3。","RR 在时刻 14 只剩作业 1，它再运行 5 个时间单位。各作业的周转时间为 19、2、7、4、14。均值为 9.2 和 2.84 ≈ 2.8。原题将最后连续的 5 个时间片合写为一个 1，两种写法都可提交。","SJF 先调度执行时间为 1 的作业 2 和 4。周转时间为 19、1、4、2、9。均值为 7 和 1.74 ≈ 1.7。","按优先级先后调度作业 2、5、1、3、4。周转时间为 16、1、18、19、6。均值为 12 和 6.36 ≈ 6.4。"],"answer":"12345；13.4；7.3；123451351515151；9.2；2.8；24351；7；1.7；25134；12；6.4","source":"原题 5.2-17","givenTable":[["作业","执行时间","优先级"],[1,10,3],[2,1,1],[3,2,3],[4,1,4],[5,5,2]],"note":"顺序可连写，均值保留 1 位小数","cpu":{"rows":[[0,10],[0,1],[0,2],[0,1],[0,5]],"groups":["FCFS","RR","SJF","非抢占式优先级"]},"charts":[{"name":"FCFS","parts":[["1",10],["2",1],["3",2],["4",1],["5",5]]},{"name":"RR","parts":[["1",1],["2",1],["3",1],["4",1],["5",1],["1",1],["3",1],["5",1],["1",1],["5",1],["1",1],["5",1],["1",1],["5",1],["1",5]]},{"name":"SJF","parts":[["2",1],["4",1],["3",2],["5",5],["1",10]]},{"name":"非抢占式优先级","parts":[["2",1],["5",5],["1",10],["3",2],["4",1]]}]},{"id":"ZH-01","title":"单道与多道程序","topic":"进程管理","section":"进程管理","tag":"CPU 与 I/O","stem":"程序 A、B、C 的优先次序为 A → B → C。它们共用一台处理器和同一台串行 I/O 设备。请画出单道和多道运行的时间关系图，分别计算全部程序完成所需的时间。","kind":"calc","extra":true,"fields":[{"label":"单道总时间","form":"ms","precision":0,"group":"","answer":"260","other":["260ms"]},{"label":"多道总时间","form":"ms","precision":0,"group":"","answer":"180","other":["180ms","190","190ms"]}],"hint":"先画 CPU、I/O 两条时间线。同一设备上的操作不能重叠，一道程序做 I/O 时，另一道可以计算。","steps":["单道没有重叠。A、B、C 分别用时 80、100、80 ms，合计 260 ms。","多道下若计算段不被抢占，A 在 30–70 做 I/O，B 在 30–90 使用 CPU。随后 A 完成，C 开始计算。B、C 的 I/O 分别在 90–120 和 120–160，最后 C 运行至 180 ms。","若 A 在时刻 70 完成 I/O 后立即抢占 B，B 的 I/O 延后到 100–130，C 的 I/O 在 130–170，最后完成于 190 ms。原题接受 180 ms 和 190 ms。"],"answer":"260；180","source":"综合 01","givenTable":[["程序","计算 / ms","I/O / ms","再计算 / ms"],["A",30,40,10],["B",60,30,10],["C",20,40,20]],"note":"单位 ms，可不写单位","io":true,"charts":[{"name":"单道 · CPU","parts":[["A",30],["–",40],["A",10],["B",60],["–",30],["B",10],["C",20],["–",40],["C",20]]},{"name":"单道 · I/O","parts":[["–",30],["A",40],["–",70],["B",30],["–",30],["C",40],["–",20]]},{"name":"多道不抢占 · CPU","parts":[["A",30],["B",60],["A",10],["C",20],["B",10],["–",30],["C",20]]},{"name":"多道不抢占 · I/O","parts":[["–",30],["A",40],["–",20],["B",30],["C",40],["–",20]]},{"name":"多道抢占 · CPU","parts":[["A",30],["B",40],["A",10],["B",20],["C",20],["–",10],["B",10],["–",30],["C",20]]},{"name":"多道抢占 · I/O","parts":[["–",30],["A",40],["–",30],["B",30],["C",40],["–",20]]}]},{"id":"ZH-02","title":"先来先服务调度","topic":"进程管理","section":"进程管理","tag":"FCFS","stem":"在单道程序环境下，按先来先服务算法执行下列作业。求平均周转时间和平均带权周转时间。表中时间采用十进制。","kind":"calc","extra":true,"fields":[{"label":"平均周转时间","form":"num","precision":2,"group":"","answer":"2.8"},{"label":"平均带权周转时间","form":"num","precision":2,"group":"","answer":"5.25"}],"hint":"从 10.0 开始，依次累加执行时间。周转时间还要减去各自的提交时间。","steps":["按 1、2、3、4 的顺序执行，完成时刻为 12.0、13.0、13.5、13.8。","周转时间为 2、2.8、3.1、3.3。平均值 = 11.2 ÷ 4 = 2.8。","带权周转时间为 1、2.8、6.2、11。平均值 = 21 ÷ 4 = 5.25。"],"answer":"2.8；5.25","source":"综合 02","givenTable":[["作业号","提交时间","执行时间"],[1,"10.0","2.0"],[2,"10.2","1.0"],[3,"10.4","0.5"],[4,"10.5","0.3"]],"cpu":{"rows":[[10,2],[10.2,1],[10.4,0.5],[10.5,0.3]],"groups":["FCFS"]}},{"id":"ZH-03","title":"短进程优先调度","topic":"进程管理","section":"进程管理","tag":"SJF","stem":"4 个进程的提交和运行时间如下表。采用非抢占式短进程优先调度，写出执行顺序，计算平均周转时间和平均带权周转时间，保留 2 位小数。","kind":"calc","extra":true,"fields":[{"label":"执行顺序","form":"process","precision":0,"group":"","wide":true,"answer":"P1，P3，P4，P2","other":["P1 P3 P4 P2","p1，p3，p4，p2"]},{"label":"平均周转时间","form":"num","precision":2,"group":"","answer":"5.25"},{"label":"平均带权周转时间","form":"num","precision":2,"group":"","answer":"1.35"}],"hint":"每次 CPU 空闲时，只在已经到达的进程中选择运行时间最短的进程。","steps":["时刻 0 只有 P1。时刻 3，P3 刚好到达，比 P2 短。时刻 5，P4 也比 P2 短。因此顺序为 P1、P3、P4、P2。","按进程编号，完成时刻为 3、14、5、9，周转时间为 3、12、2、4。平均周转时间 = 21 ÷ 4 = 5.25。","平均带权周转时间 = (3/3 + 12/5 + 2/2 + 4/4) ÷ 4 = 1.35。"],"answer":"P1，P3，P4，P2；5.25；1.35","source":"综合 03","givenTable":[["进程","提交时间","运行时间"],["P1",0,3],["P2",2,5],["P3",3,2],["P4",5,4]],"cpu":{"rows":[[0,3],[2,5],[3,2],[5,4]],"groups":["SJF"]},"charts":[{"name":"SJF","parts":[["1",3],["3",2],["4",4],["2",5]]}],"note":"顺序可用逗号分隔，均值保留 2 位小数"},{"id":"ZH-04","title":"抢占与非抢占调度","topic":"进程管理","section":"进程管理","tag":"优先级调度","stem":"优先级数值越小，优先级越高。分别按抢占式和非抢占式优先级调度，写出执行顺序、平均周转时间和平均等待时间。结果保留 2 位小数。","kind":"calc","extra":true,"fields":[{"label":"执行顺序","form":"process","precision":0,"group":"抢占式","wide":true,"answer":"P1，P2，P1，P3","other":["1 ，2， 1 ，3","p1，p2，p1，p3"]},{"label":"平均周转时间","form":"num","precision":2,"group":"抢占式","answer":"8.33"},{"label":"平均等待时间","form":"num","precision":2,"group":"抢占式","answer":"3.00"},{"label":"执行顺序","form":"process","precision":0,"group":"非抢占式","wide":true,"answer":"P1，P2，P3","other":["1， 2 ，3","p1，p2，p3"]},{"label":"平均周转时间","form":"num","precision":2,"group":"非抢占式","answer":"8.67"},{"label":"平均等待时间","form":"num","precision":2,"group":"非抢占式","answer":"3.33"}],"hint":"重点看时刻 1 新到达的 P2 是否可以打断 P1。等待时间 = 周转时间 − 执行时间。","steps":["抢占式下，P1 先运行 1 个单位，P2 抢占后运行至 4，P1 继续运行至 8，P3 运行至 16。周转时间为 8、3、14，等待时间为 3、0、6。","抢占式平均周转时间 = 25/3 ≈ 8.33，平均等待时间 = 9/3 = 3.00。","非抢占式下，P1、P2、P3 依次在 5、8、16 完成。周转时间为 5、7、14，等待时间为 0、4、6。","非抢占式平均周转时间 = 26/3 ≈ 8.67，平均等待时间 = 10/3 ≈ 3.33。"],"answer":"P1，P2，P1，P3；8.33；3.00；P1，P2，P3；8.67；3.33","source":"综合 04","givenTable":[["进程","到达时间","执行时间","优先级"],["P1",0,5,2],["P2",1,3,1],["P3",2,8,3]],"cpu":{"rows":[[0,5],[1,3],[2,8]],"groups":["抢占式","非抢占式"],"wait":true},"charts":[{"name":"抢占式","parts":[["1",1],["2",3],["1",4],["3",8]]},{"name":"非抢占式","parts":[["1",5],["2",3],["3",8]]}],"note":"均值保留 2 位小数"},{"id":"6.3-13","title":"一次访存要查几次","topic":"6.3 存储管理","section":"存储管理","tag":"6.3 课堂测验","stem":"不使用快表，页表和段表均在内存中。访问一次数据时，分页、分段、段页式系统各需要访问几次内存？按单级页表、未发生缺页计算。","kind":"calc","extra":true,"fields":[{"label":"分页系统","form":"count","precision":0,"group":"","answer":"2"},{"label":"分段系统","form":"count","precision":0,"group":"","answer":"2"},{"label":"段页式系统","form":"count","precision":0,"group":"","answer":"3"}],"hint":"分别列出地址转换时要查哪些表，最后再加上实际读取数据的那一次。","steps":["分页先查页表，再读数据，共 2 次。分段先查段表，再读数据，也是 2 次。","段页式先查段表，再查段内页表，最后读数据，共 3 次。"],"answer":"2；2；3","source":"原题 6.3-13","note":"每空填写访问次数"},{"id":"6.3-14","title":"跨页指令与缺页中断","topic":"6.3 存储管理","section":"存储管理","tag":"6.3 课堂测验","stem":"一台按字节编址的 8 位计算机使用虚拟页式存储，每页 1 KB，无快表。swap A, B 指令和两个操作数各为 16 位，首字节地址如下表。按原题的访问计数约定，执行该指令共需访存几次，发生几次缺页中断？","kind":"calc","extra":true,"fields":[{"label":"访存次数","form":"count","precision":0,"group":"","answer":"12"},{"label":"缺页中断次数","form":"count","precision":0,"group":"","answer":"5"}],"hint":"每个对象占 2 字节。画出 6 个页面的边界，看各对象是否跨页。本题将指令涉及的两页按一次调入计算，两个操作数则按页计缺页。","steps":["一个页面有 1024 字节。指令占 1023–1024，跨第 0、1 页。A 占 3071–3072，跨第 2、3 页。B 占 5119–5120，跨第 4、5 页。","按随题解析，只统计这 6 个页面的地址转换和访问。无快表时每页查页表 1 次、访问内容 1 次，共 6 × 2 = 12 次。","原题把指令的两页视作一次调入，A 和 B 各算 2 次缺页，合计 1 + 2 + 2 = 5 次。这个结果取决于题目的调页假定。"],"answer":"12；5","source":"原题 6.3-14","givenTable":[["对象","起始字节","图中所在页"],["swap A, B",1023,"0、1"],["A",3071,"2、3"],["B",5119,"4、5"]],"note":"按原题解析计数","rule":"原题把跨页指令视作一次调入，数据按页调入。"},{"id":"ZH-05","title":"页号与页内地址","topic":"存储管理","section":"存储管理","tag":"1 KB 页面","stem":"逻辑地址长度为 16 位，页面大小为 1024 B。分别求十进制逻辑地址 1011、2148、4000、5012 对应的页号和页内地址。","kind":"calc","extra":true,"fields":[{"label":"1011 · 页号","form":"num","precision":0,"group":"","answer":"0"},{"label":"1011 · 页内地址","form":"num","precision":0,"group":"","answer":"1011"},{"label":"2148 · 页号","form":"num","precision":0,"group":"","answer":"2"},{"label":"2148 · 页内地址","form":"num","precision":0,"group":"","answer":"100"},{"label":"4000 · 页号","form":"num","precision":0,"group":"","answer":"3"},{"label":"4000 · 页内地址","form":"num","precision":0,"group":"","answer":"928"},{"label":"5012 · 页号","form":"num","precision":0,"group":"","answer":"4"},{"label":"5012 · 页内地址","form":"num","precision":0,"group":"","answer":"916"}],"hint":"对逻辑地址做整除。商是页号，余数是页内地址，余数一定小于 1024。","steps":["1011 = 0 × 1024 + 1011。","2148 = 2 × 1024 + 100。","4000 = 3 × 1024 + 928。","5012 = 4 × 1024 + 916。"],"answer":"0；1011；2；100；3；928；4；916","source":"综合 05","division":1024,"note":"每行对应一个逻辑地址"},{"id":"ZH-06","title":"十六进制逻辑地址","topic":"存储管理","section":"存储管理","tag":"4 KB 页面","stem":"逻辑地址为 16 位，每页 4096 B。给定逻辑地址 2F6AH，求页号和页内地址。","kind":"calc","extra":true,"fields":[{"label":"页号","form":"address","precision":0,"group":"","answer":"2","other":["2H"]},{"label":"页内地址","form":"address","precision":0,"group":"","answer":"F6AH","other":["3946B","3946","f6AH","F6A"]}],"hint":"4096 = 2¹²，页内地址占低 12 位。一个十六进制数位对应 4 个二进制位。","steps":["2F6AH 的高 4 位是 2，低 12 位是 F6A，因此页号为 2，页内地址为 F6AH。","F6AH = 15 × 256 + 6 × 16 + 10 = 3946 B。"],"answer":"2；F6AH","source":"综合 06","division":4096,"note":"支持十进制和十六进制"},{"id":"ZH-07","title":"页帧映射与物理地址","topic":"存储管理","section":"存储管理","tag":"2 KB 页面","stem":"页面大小为 2 KB。进程的页表如下，给定十进制逻辑地址 5680，求页号、页内地址和相应的物理地址。","kind":"calc","extra":true,"fields":[{"label":"页号","form":"num","precision":0,"group":"","answer":"2"},{"label":"页内地址","form":"num","precision":0,"group":"","answer":"1584"},{"label":"物理地址","form":"num","precision":0,"group":"","answer":"9776"}],"hint":"先用页大小分解逻辑地址，再查页表。合成物理地址时使用页帧号。","steps":["2 KB = 2048 B。5680 = 2 × 2048 + 1584，因此页号为 2，页内地址为 1584。","页号 2 映射到页帧 4。物理地址 = 4 × 2048 + 1584 = 9776。"],"answer":"2；1584；9776","source":"综合 07","givenTable":[["页号",0,1,2,3],["页帧号",5,10,4,7]],"division":2048,"note":"按十进制填写"},{"id":"ZH-08","title":"十六进制物理地址","topic":"存储管理","section":"存储管理","tag":"页表映射","stem":"采用分页存储，逻辑地址长度为 16 位，页面大小为 4096 字节。第 0、1、2 页依次存放在物理块 5、10、11 中。逻辑地址 2F6AH 对应的物理地址是多少？","kind":"calc","extra":true,"fields":[{"label":"物理地址","form":"address","precision":0,"group":"","answer":"BF6AH","other":["BF6A"]}],"hint":"保留低 12 位页内地址，只把页号换成相应的物理块号。注意块号给的是十进制。","steps":["2F6AH 对应页号 2、页内地址 F6AH。第 2 页位于物理块 11，十六进制写作 B。","物理地址 = 11 × 4096 + 3946 = 49002，即 BF6AH。"],"answer":"BF6AH","source":"综合 08","givenTable":[["页号",0,1,2],["物理块号",5,10,11]],"division":4096,"note":"可填十六进制或十进制"},{"id":"ZH-09","title":"段表与越界判断","topic":"存储管理","section":"存储管理","tag":"分段存储","stem":"按下表将逻辑地址（段号，段内偏移）转换成物理地址。若无法转换，请填写中断类型。1 K = 1024 B。","kind":"calc","extra":true,"fields":[{"label":"（0，137）","form":"segment","precision":0,"group":"","answer":"51337"},{"label":"（1，4000）","form":"segment","precision":0,"group":"","answer":"越界中断","other":["中断","越界"]},{"label":"（2，3600）","form":"segment","precision":0,"group":"","answer":"75280"},{"label":"（5，230）","form":"segment","precision":0,"group":"","answer":"越界中断","other":["中断","越界"]}],"hint":"先确认段号存在，再检查偏移量是否严格小于段长。两项都通过时，物理地址等于段起始地址加上段内偏移。","steps":["段 0 的偏移 137 合法。50 × 1024 + 137 = 51337。","段 1 长度为 3072 B，偏移 4000 超过范围，触发越界中断。","段 2 的偏移 3600 小于 5120。70 × 1024 + 3600 = 75280。","表中只有段号 0 至 4，段 5 不存在，触发越界中断。"],"answer":"51337；越界中断；75280；越界中断","source":"综合 09","givenTable":[["段号","内存始址","段长"],[0,"50 K","10 K"],[1,"60 K","3 K"],[2,"70 K","5 K"],[3,"120 K","8 K"],[4,"150 K","4 K"]],"note":"填物理地址或中断类型"},{"id":"ZH-10","title":"先进先出页面置换","topic":"存储管理","section":"存储管理","tag":"FIFO","stem":"进程分配到 2 个初始为空的内存块。按给定的页面访问序列执行 FIFO 页面置换，求置换次数、缺页次数和缺页率，百分比保留 1 位小数。","kind":"calc","extra":true,"fields":[{"label":"置换次数","form":"count","precision":0,"group":"","answer":"3"},{"label":"缺页次数","form":"count","precision":0,"group":"","answer":"5"},{"label":"缺页率","form":"percent","precision":1,"group":"","answer":"83.3%"}],"hint":"缺页不一定发生置换。空块可用时只装入，命中时不改变页面进入内存的先后顺序。","steps":["前两次装入页面 1、2。访问 3 时淘汰 1，随后访问 2 命中。","访问 4 时淘汰 2，最后访问 2 时淘汰 3。共置换 3 次，加上初次装入的 2 次，缺页共 5 次。","缺页率 = 5 ÷ 6 × 100% ≈ 83.3%。"],"answer":"3；5；83.3%","source":"综合 10","mem":{"frames":2,"seq":[1,2,3,2,4,2],"cols":[[1,"","装入"],[1,2,"装入"],[3,2,"置换"],[3,2,"命中"],[3,4,"置换"],[2,4,"置换"]]},"note":"百分数可带 %，也可填分数"},{"id":"ZH-11","title":"最近最久未使用置换","topic":"存储管理","section":"存储管理","tag":"LRU","stem":"进程分配到 3 个初始为空的物理块。按下列引用串执行 LRU，求缺页次数、缺页率和置换率。两种比率都以访问总次数为分母。","kind":"calc","extra":true,"fields":[{"label":"缺页次数","form":"count","precision":0,"group":"","answer":"9"},{"label":"缺页率","form":"percent","precision":2,"group":"","answer":"75%"},{"label":"置换率","form":"percent","precision":2,"group":"","answer":"50%"}],"hint":"命中也会刷新最近使用时间。需要置换时，淘汰上次访问距离现在最远的页。","steps":["共访问 12 次。第 5、7、11 次命中，另外 9 次缺页。","前三次缺页用空块装入，其余 6 次需要置换。缺页率为 9/12 = 75%，置换率为 6/12 = 50%。"],"answer":"9；75%；50%","source":"综合 11","mem":{"frames":3,"seq":[1,2,3,4,2,1,4,5,2,1,2,3],"cols":[[1,"","","装入"],[1,2,"","装入"],[1,2,3,"装入"],[4,2,3,"置换"],[4,2,3,"命中"],[4,2,1,"置换"],[4,2,1,"命中"],[4,5,1,"置换"],[4,5,2,"置换"],[1,5,2,"置换"],[1,5,2,"命中"],[1,3,2,"置换"]]},"note":"百分数可带 %，也可填分数"},{"id":"ZH-12","title":"先来先服务寻道","topic":"磁盘调度","section":"磁盘调度","tag":"磁盘 FCFS","stem":"磁头当前在 50 号磁道。按 FCFS 顺序处理下列磁道请求，计算磁头移动总距离和平均寻道长度。","kind":"calc","extra":true,"fields":[{"label":"总移动距离","form":"num","precision":0,"group":"","answer":"644"},{"label":"平均寻道长度","form":"num","precision":2,"group":"","answer":"80.5"}],"hint":"从 50 出发，不重排请求。每段距离取两个磁道号之差的绝对值。","steps":["依次移动 45、85、146、85、108、112、61、2 个磁道。","总移动距离为 644。平均寻道长度 = 644 ÷ 8 = 80.5。"],"answer":"644；80.5","source":"综合 12","disk":{"start":50,"requests":[95,180,34,119,11,123,62,64],"path":[95,180,34,119,11,123,62,64],"moves":[45,85,146,85,108,112,61,2]}},{"id":"ZH-13","title":"最短寻道时间优先","topic":"磁盘调度","section":"磁盘调度","tag":"SSTF","stem":"磁盘的磁道号为 0 至 199，磁头当前在 100 号磁道。使用 SSTF 处理这些请求，求总移动距离和平均寻道长度，平均值保留 2 位小数。","kind":"calc","extra":true,"fields":[{"label":"总移动距离","form":"num","precision":0,"group":"","answer":"248"},{"label":"平均寻道长度","form":"num","precision":2,"group":"","answer":"27.56"}],"hint":"每次从当前磁头位置重新计算距离，在尚未完成的请求中选取最近的一条。","steps":["从 100 出发，先向小号磁道移动，依次经过 90、58、55、39、38、18。再依次到达 150、160、184。","总距离 = (100 − 18) + (184 − 18) = 248。平均寻道长度 = 248 ÷ 9 ≈ 27.56。"],"answer":"248；27.56","source":"综合 13","disk":{"start":100,"requests":[55,58,39,18,90,160,150,38,184],"path":[90,58,55,39,38,18,150,160,184],"moves":[10,32,3,16,1,20,132,10,24]}},{"id":"ZH-14","title":"双向扫描寻道","topic":"磁盘调度","section":"磁盘调度","tag":"LOOK","stem":"磁头从 53 号磁道出发，初始向磁道号增大的方向移动。使用 SCAN 的 LOOK 变体，抵达当前方向最远的请求后折返，不到达磁盘边界。求总距离并写出访问序列。","kind":"calc","extra":true,"fields":[{"label":"总移动距离","form":"num","precision":0,"group":"","answer":"299"},{"label":"磁头移动序列","form":"tracks","precision":0,"group":"","wide":true,"answer":"65，67，98，122，124，183，37，14","other":["53，65，67，98，122，124，183，37，14"]}],"hint":"按磁头起点把请求分到两侧。先将大于 53 的请求升序排列，再将小于 53 的请求降序排列。","steps":["先访问 65、67、98、122、124、183，再反向访问 37、14。原答案允许在序列前写上起点 53。","总移动距离 = (183 − 53) + (183 − 14) = 299。"],"answer":"299；65，67，98，122，124，183，37，14","source":"综合 14","disk":{"start":53,"requests":[98,183,37,122,14,124,65,67],"path":[65,67,98,122,124,183,37,14],"moves":[12,2,31,24,2,59,146,23]},"note":"用逗号分隔，可包含起点"},{"id":"10-12","title":"资源竞争与死锁","topic":"5.6 进程同步与互斥","tag":"死锁条件","hint":"考虑哪种资源能由操作系统抢占并分配给另一个进程。","steps":["原题答案为 CPU。在可抢占调度下，操作系统可以保存当前进程的执行现场，再把处理器分配给其他进程。","仅竞争可被抢占的处理器不会满足死锁所需的不可剥夺条件。进程持有其他不可抢占的资源时，需要另行分析。"],"kind":"text","stem":"在多进程并发执行中，肯定不会因竞争（ ）而发生死锁。","answer":"CPU","fields":[{"label":"答案","answer":"CPU","aliases":["处理器","中央处理器","中央处理单元","CPU处理器","处理机","中央处理机","CPU资源"]}],"section":"概念辨析"},{"id":"10-13","title":"临界区的定义","topic":"5.6 进程同步与互斥","tag":"概念辨析","hint":"题目问的是被这段代码访问的对象。","steps":["一次只允许一个进程使用的共享资源称为临界资源。","进程中访问临界资源的代码段称为临界区。区分资源本身和访问资源的代码。"],"kind":"text","stem":"在每个进程中访问（ ）的那段代码称为临界区。","answer":"临界资源","fields":[{"label":"答案","answer":"临界资源","aliases":[]}],"section":"概念辨析"},{"id":"10-14","title":"资源的互斥使用","topic":"5.6 进程同步与互斥","tag":"概念辨析","hint":"想一想共享一台打印机时，为什么不能让两个进程同时向它输出。","steps":["临界资源必须互斥访问。一个进程使用时，其他进程要等待。","临界资源可以被多个进程分时使用，题干限定的是同一时刻的使用者数量。"],"kind":"text","stem":"计算机系统中，一次仅允许一个进程使用的资源，称为（ ）。","answer":"临界资源","fields":[{"label":"答案","answer":"临界资源","aliases":[]}],"section":"概念辨析"}]</script>
+<script>(()=>{
+'use strict';
+const $=id=>document.getElementById(id), all=sel=>Array.from(document.querySelectorAll(sel));
+const questions=JSON.parse($('bankData').textContent);
+const paths={
+ save:'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M7 3v6h9V3M7 21v-8h10v8',
+ moon:'M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ shuffle:'M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-2 4-3.5M15 7c1-1 2-1 3-1h3m-3-3 3 3-3 3',
+ x:'M6 6l12 12M18 6 6 18',down:'M6 9l6 6 6-6',list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',
+ star:'M12 2.5 15 9l7 1-5 5 1 7-6-3.5L6 22l1-7-5-5 7-1Z',
+ bulb:'M9 18c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm1 3h4',check:'m4 12 5 5 11-11',
+ redo:'M3 4v6h6M3 10a9 9 0 1 1 2 8',pen:'M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4m-5 10h9',
+ expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',shrink:'M9 4v5H4m11-5v5h5m-5 11v-5h5M9 20v-5H4',
+ eraser:'m3 14 11-11 7 7-10 10H8zm5-5 7 7m-5 4h11',undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',
+ trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 5v6m4-6v6',
+ calc:'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8zM8 13h.1m4 0h.1m4 0h.1M8 17h.1m4 0h.1m4 0h.1',
+ arrow:'M20 6v9H4m5-5-5 5 5 5',up:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+ delete:'M9 5h12v14H9l-7-7Zm3 4 6 6m0-6-6 6',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2'
+};
+function icon(name){return `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`}
+all('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
+const A=(el,name,yes)=>el.setAttribute('aria-'+name,String(yes));
+const set=(id,t)=>$(id).textContent=t;
+const show=(id,v=true)=>$(id).hidden=!v;
+const on=(id,f)=>$(id).onclick=f;
+let toastTimer;
+function notify(msg){set('toast',msg);show('toast');clearTimeout(toastTimer);toastTimer=setTimeout(()=>show('toast',false),2600)}
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const clean=v=>String(v).normalize('NFKC').replace(/[−–﹣]/g,'-').trim();
+const normal=t=>clean(t).replace(/\s/g,'').toLowerCase().replace(/[.。]+$/,'');
+const fmt=x=>String(Number(x.toPrecision(13)));
+function calc(text){
+ const s=clean(String(text).replaceAll("²","^2").replaceAll("³","^3")).replace(/\b(?:0x[0-9a-f]+|[0-9a-f]+h)\b/gi,z=>String(parseInt(z,16))).replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/\*\*/g,'^').replace(/(\d)\s*[,，]\s*(?=\d)/g,'$1.');
+ if(!s||s.length>420)throw Error('请检查算式长度');
+ let p=0;
+ const spaces=()=>{while(p<s.length&&/\s/.test(s[p]))p++};
+ function eat(c){spaces();if(s[p]===c){p++;return true}return false}
+ function atom(){
+    if(eat('(')){const x=sum();if(!eat(')'))throw Error('缺少右括号');return x}
+    const m=s.slice(p).match(/^(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?/);
+    if(!m)throw Error('请补全算式');
+    p+=m[0].length;return Number(m[0])
+ }
+ function factor(){
+    if(eat('+'))return factor();if(eat('-'))return -factor();
+    let x=atom();
+    while(eat('%'))x/=100;
+    if(eat('^'))x=x**factor();
+    if(!Number.isFinite(x))throw Error('超出计算范围');
+    return x
+ }
+ function term(){
+    let x=factor();
+    while(true){
+     if(eat('*'))x*=factor();
+     else if(eat('/')){const y=factor();if(!y)throw Error('除数不能为零');x/=y}
+     else return x;
+    }
+ }
+ function sum(){let x=term();while(true){if(eat('+'))x+=term();else if(eat('-'))x-=term();else return x}}
+ const result=sum();spaces();
+ if(p!==s.length)throw Error('请检查运算符');
+ if(!Number.isFinite(result))throw Error('超出计算范围');
+ return result
+}
+function checkField(f,raw){
+ if(f.form)return evaluateNew(f,raw);
+ if(f.aliases)return [f.answer,...f.aliases].some(a=>normal(a)===normal(raw));
+ const x=calc(raw), expected=Number(f.answer);
+ if(f.precision){const k=10**f.precision;return Math.round((x+1e-12)*k)===Math.round(expected*k)}
+ return Math.abs(x-expected)<1e-10
+}
+const key='os-fill-notebook-v1', oldId='os-questions-247-v1', oldPrefix='os-quiz-247-v1::';
+const colors={ink:'var(--ink)',green:'var(--green)',red:'var(--red)'};
+const fresh=()=>({draft:[],notes:'',lines:[],grid:[],queue:[],sub:0,open:false,tracks:[],expr:'',ans:'',starred:false,attempts:0,correct:0,verdict:'',checked:false,updated:0,legacy:null});
+const dict=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const num=x=>Number.isSafeInteger(x)&&x>=0?x:0;
+const string=x=>typeof x==='string'?x:'';
+function legacyInfo(x){
+ if(!dict(x)||(!num(x.answered)&&!num(x.wrong)))return null;
+ return {answered:num(x.answered),correct:Math.min(num(x.answered),num(x.correct)),wrong:num(x.wrong),last:num(x.last)}
+}
+function sanitize(v,q){
+ if (!dict(v))throw Error('题目记录格式有误');
+ const item=fresh();
+ for(const k of ['notes','expr','ans']) item[k]=string(v[k]);
+ for(const k of ['draft','grid'])item[k]=Array.isArray(v[k])?v[k].slice(0,k==='draft'?q.fields.length:96).map(string):[];
+ item.sub=num(v.sub);item.open=v.open===true;
+ if(q.disk&&Array.isArray(v.tracks)){
+   for(const x of v.tracks.slice(0,q.disk.requests.length)){
+     if(!q.disk.requests.includes(x)||item.tracks.includes(x))break;
+     item.tracks.push(x)
+   }
+ }
+ if(q.rr&&Array.isArray(v.queue))item.queue=schedule(q,v.queue.slice(0,32)).parts.map(x=>x.i);
+ if(Array.isArray(v.lines))item.lines=v.lines.filter(line=>dict(line)&&Object.hasOwn(colors,line.c)&&Array.isArray(line.p)&&line.p.length>=2&&line.p.length%2===0&&line.p.every(n=>Number.isFinite(n)&&n>=0&&n<=800));
+ item.attempts=num(v.attempts);item.correct=Math.min(num(v.correct),item.attempts);
+ item.verdict=['yes','no'].includes(v.verdict)?v.verdict:'';
+ item.checked=!!item.verdict&&v.checked===true&&q.fields.every((f,i)=>!!item.draft[i]);
+ item.starred=v.starred===true;item.updated=num(v.updated);
+ item.legacy=legacyInfo(v.legacy);
+ return item;
+}
+const state={format:key,current:questions[0].id,theme:'light',mode:'typing',items:{}};
+let blocked=false;
+function storageError(msg){show('warning');set('warning',msg);set('saved','暂存中');$('saved').classList.add('warn')}
+try{
+ const raw=localStorage.getItem(key);
+ if(raw){
+   const json=JSON.parse(raw);
+   if(json.format!==key||!dict(json.items))throw Error();
+   if(questions.some(q=>q.id===json.current))state.current=json.current;
+   state.theme=json.theme==='dark'?'dark':'light';state.mode=json.mode==='drawing'?'drawing':'typing';
+   for(const q of questions)if(json.items[q.id])state.items[q.id]=sanitize(json.items[q.id],q);
+ }
+}catch{blocked=true;storageError('无法读取本机记录，已暂停写入。离开前请导出备份。')}
+let q,item,fieldTarget,saveTimer,dirty=false;
+function save(){
+ clearTimeout(saveTimer);if(blocked||!dirty)return;
+ try{localStorage.setItem(key,JSON.stringify(state));dirty=false;set('saved','已保存');$('saved').classList.remove('warn');show('warning',false)}
+ catch{storageError('浏览器无法保存本次修改，请先导出备份，避免离开后丢失。')}
+}
+function touch(edit=true,now=false){
+ if(edit&&item)item.updated=Date.now();
+ dirty=true;
+ clearTimeout(saveTimer);
+ if(now)save();else saveTimer=setTimeout(save,160)
+}
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+window.addEventListener('storage',e=>{
+ if(e.key!==key||!e.newValue)return;
+ try{
+  const other=JSON.parse(e.newValue);
+  if(other.format!==key||!dict(other.items))return;
+  let changed=false;
+  for(const task of questions){
+    const remote=other.items[task.id],local=state.items[task.id];
+    if(remote&&num(remote.updated)>(local?.updated||0)){
+      state.items[task.id]=sanitize(remote,task);
+      if(q.id===task.id)changed=true;
+    }
+  }
+  if(changed){render();notify('已接续另一页面的最新记录')}else nav();
+ }catch{}
+});
+function applyTheme(){
+ document.documentElement.dataset.theme=state.theme;
+ $('theme').innerHTML=icon(state.theme==='light'?'moon':'sun');
+ document.querySelector('meta[name="theme-color"]').content=state.theme==='light'?'#f4f6f5':'#0f191d'
+}
+on('theme',()=>{state.theme=state.theme==='light'?'dark':'light';applyTheme();touch(false,true)});
+function sheet(name=''){
+ const body=document.body;
+ body.classList.remove('big','showPad','showCalc','showDeck');
+ if(name)body.classList.add(name);
+ if(name==='showDeck')requestAnimationFrame(()=>document.querySelector('.qnav.active')?.scrollIntoView({block:'nearest'}));
+ show('shade',!!name);
+ $('expand').innerHTML=icon(name==='big'?'shrink':'expand');
+ A($('expand'),'label',name==='big'?'还原草稿':'放大草稿');
+ body.style.overflow=name?'hidden':'';
+}
+on('shade',()=>sheet());on('closeDeck',()=>sheet());
+for(const id of ['openDeck','mobList'])on(id,()=>sheet('showDeck'));
+on('mobPad',()=>sheet('showPad'));on('mobCalc',()=>sheet('showCalc'));
+on('expand',()=>sheet(document.body.classList.contains('big')?(innerWidth<=840?'showPad':''):'big'));
+all('.mobileClose').forEach(b=>b.onclick=()=>sheet());
+window.addEventListener('keydown',e=>{if(e.key==='Escape')sheet()});
+window.addEventListener('resize',()=>{
+ if((innerWidth>1080&&document.body.classList.contains('showDeck'))||(innerWidth>840&&/show(Pad|Calc)/.test(document.body.className)))sheet()
+});
+
+function status(task){
+ const x=state.items[task.id];if(!x)return '';
+ if(x.verdict)return x.verdict;
+ if(x.legacy?.wrong)return 'no';
+ if(x.legacy?.answered)return x.legacy.correct?'yes':'seen';
+ return ''
+}
+function list(){
+ const f=$('filter').value;
+ return questions.filter(t=>f==='all'||t.kind===f||t.section===f||(f==='added'&&t.extra)||(f==='new'&&!status(t))||(f==='wrong'&&status(t)==='no')||(f==='star'&&state.items[t.id]?.starred));
+}
+const number=t=>String(questions.indexOf(t)+1).padStart(2,'0');
+function nav(){
+ const subset=list(),done=questions.filter(status).length,correct=questions.filter(t=>status(t)==='yes').length;
+ $('question-progress').style.width=(done/questions.length*100)+'%';set('done',done);set('total',questions.length);set('acc','正确 '+correct);
+ $('meter').innerHTML=questions.map(t=>`<b class="${status(t)}"></b>`).join('');
+ set('index',number(q)+' / '+String(questions.length).padStart(2,'0'));
+ const html=[];
+ for(const k of ['进程管理','存储管理','磁盘调度','概念辨析']){
+    const group=subset.filter(t=>t.section===k);
+    if(!group.length)continue;
+    html.push(`<div class="navgroup">${k} · ${group.length}</div>`);
+    for(const t of group){
+      const s=status(t);
+      html.push(`<button class="qnav ${t===q?'active':''}" data-id="${t.id}" aria-current="${t===q}" title="${safe(t.source||'原题 '+t.id)}"><span class="num">${number(t)}</span><span class="qlabel">${safe(t.title)}</span>${state.items[t.id]?.starred?'<span class="fav">'+icon('star')+'</span>':''}<span class="qstat ${s}" aria-label="${s==='yes'?'答对':s==='no'?'答错':s?'已练':'未练'}">${s?icon(s==='yes'?'check':s==='no'?'x':'clock'):''}</span></button>`)
+    }
+ }
+ $('questions').innerHTML=html.join('')||'<p class="subtle" style="margin:16px 6px">没有符合条件的题目。可切换筛选，或显示全部题目。</p>';
+ const filtered=$('filter').value!=='all';
+ set('scope',filtered?'筛选出 '+subset.length+' 题':'共 '+questions.length+' 题 · '+questions.reduce((n,k)=>n+k.fields.length,0)+' 空');show('resetFilter',filtered);
+ A($('star'),'pressed',item.starred);$('star').title=item.starred?'取消收藏':'收藏题目';A($('star'),'label',$('star').title);
+ const old=item.legacy;
+ set('history',(item.attempts?'已核对 '+item.attempts+' 次 · 答对 '+item.correct+' 次':item.draft.some(Boolean)?'已保留作答草稿':'本题尚未核对')+(old?'　原库已答 '+old.answered+' 次 · 对 '+old.correct+' 次'+(old.wrong?' · 有错题标记':''):''));
+ const movable=subset.some(t=>t!==q);
+ for(const id of ['shuffle','back','forward','next','mobNext']) $(id).disabled=!movable;
+}
+function go(t){
+ if(!t)return;
+ sheet();state.current=t.id;render();touch(false,true);
+ if(innerWidth>1080)document.querySelector('.qnav.active')?.scrollIntoView({block:'nearest'});
+ if(window.scrollY>65)window.scrollTo(0,0);
+}
+function shift(n){
+ const choices=list().filter(t=>t!==q);
+ if(!choices.length)return;
+ const ordered=n===1?choices:choices.reverse();
+ go(ordered.find(t=>n*(questions.indexOf(t)-questions.indexOf(q))>0)||ordered[0])
+}
+on('questions',e=>{const b=e.target.closest('[data-id]');if(b)go(questions.find(t=>t.id===b.dataset.id))});
+on('back',()=>shift(-1));
+for(const id of ['next','forward','mobNext'])on(id,()=>shift(1));
+on('shuffle',()=>{const a=list().filter(t=>t!==q);go(a[Math.floor(Math.random()*a.length)])});
+on('star',()=>{item.starred=!item.starred;nav();touch(true,true)});
+$('filter').onchange=()=>{const a=list();if(a.length&&!a.includes(q)){state.current=a[0].id;render();touch(false)}else nav()};
+on('resetFilter',()=>{$('filter').value='all';nav()});
+const palette=['#087965','#4e68b1','#ad6127','#8860a7','#b54f70'];
+const pid=i=>`<span class="pid" style="--pc:${palette[i]}">P${i+1}</span>`;
+const colLabels=['完成时刻','周转时间','带权周转时间'];
+function schedule(task,seq){
+ const rr=task.rr,left=rr.rows.map(r=>r[1]),total=left.reduce((a,b)=>a+b,0);
+ const parts=[],end=[];let clock=0;
+ for(const i of seq){
+   if(!Number.isInteger(i)||!left[i]||rr.rows[i][0]>clock)break;
+   const length=Math.min(rr.quantum,left[i]);left[i]-=length;
+   parts.push({i,start:clock,length});clock+=length;
+   if(left[i]===0)end[i]=clock
+ }
+ return {parts,clock,left,end,total}
+}
+function timeline(s){
+ const starts=[];
+ for(let i=0;i<=s.total;i+=q.rr.quantum)starts.push(i);
+ return `<div class="track" style="--step:${q.rr.quantum*100/s.total}%">${s.parts.map(p=>`<div class="slice" style="--pc:${palette[p.i]};width:${100*p.length/s.total}%" title="P${p.i+1} · ${p.start}–${p.start+p.length}">P${p.i+1}</div>`).join('')}</div><div class="ticks">${starts.map(t=>`<span style="left:${t*100/s.total}%">${t}</span>`).join('')}</div>`
+}
+function updateLine(){
+ const s=schedule(q,item.queue);
+ $('timeline').innerHTML=timeline(s);
+ if(!$('explain').hidden)solution(true);
+ $('stepUndo').disabled=!s.clock;
+ $('copyEnd').disabled=s.clock!==s.total;
+ set('clock',s.clock===s.total?'已排完 · 可写入表格':'时刻 '+s.clock+' · 点进程排入');
+ all('#lab [data-p]').forEach(b=>{
+    const i=Number(b.dataset.p),arrival=q.rr.rows[i][0];
+    b.disabled=!s.left[i]||arrival>s.clock;
+    b.title=!s.left[i]?'已运行完':arrival>s.clock?'时刻 '+arrival+' 到达':'剩余运行时间 '+s.left[i];
+    A(b,'label','P'+(i+1)+'，'+b.title)
+ })
+}
+function setTarget(el){
+ fieldTarget=el;
+ const label=el?.dataset.target||'答案';
+ $('toField').querySelector('span').textContent='填入'+label;
+}
+function table(){
+ $('given').replaceChildren();$('lab').replaceChildren();
+ if(q.extra){extraTable();return}
+ if(!q.rr)return;
+ $('given').innerHTML=`<p class="subtle" style="margin-top:6px">${safe(q.rule)}</p><div class="tableShell"><table aria-label="进程数据与演算表"><thead><tr><th>进程</th><th>到达</th><th>运行</th><th>完成</th><th>周转</th><th>带权周转</th></tr></thead><tbody>${q.rr.rows.map(([a,b],i)=>`<tr><td>${pid(i)}</td><td>${a}</td><td>${b}</td>${colLabels.map((v,j)=>`<td data-edit><input data-cell="${3*i+j}" placeholder="·" aria-label="P${i+1} ${v}" data-target=" P${i+1} ${v}" spellcheck="false" autocomplete="off"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="line tableHelp"><span class="subtle">后三列可作草稿，不计分</span><button class="link" id="derive">推算后两列 ${icon('right')}</button></div>
+ <div class="averageTools" id="averages" hidden><span class="subtle">送入计算器</span><button class="link" id="avgT">平均周转</button><button class="link" id="avgW">平均带权周转</button></div>`;
+ $('lab').innerHTML=`<div class="labTitle"><b>${icon('clock')}排时间轴</b><span class="subtle" id="clock"></span><button class="icon" id="stepUndo" title="撤销上一步" aria-label="撤销上一步">${icon('undo')}</button></div>
+ <div id="timeline"></div><div class="chips">${q.rr.rows.map((r,i)=>`<button data-p="${i}" style="--pc:${palette[i]}">${pid(i)}</button>`).join('')}<button class="link" id="copyEnd">写入完成时刻</button></div>`;
+ const cells=all('[data-cell]');
+ function averages(){
+   const ready=col=>q.rr.rows.every((row,i)=>!!item.grid[i*3+col]?.trim());
+   show('averages',ready(1)||ready(2));$('avgT').disabled=!ready(1);$('avgW').disabled=!ready(2)
+ }
+ on('avgT',()=>avgColumn(1));on('avgW',()=>avgColumn(2));
+ function fill(){cells.forEach((el,i)=>el.value=item.grid[i]||'');averages()}
+ fill();
+ cells.forEach((el,i)=>{
+  el.onfocus=()=>setTarget(el);
+  el.oninput=()=>{item.grid[i]=el.value;averages();touch()};
+  el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(cells[i+3]||cells[(i+1)%3]).focus()}}
+ });
+ all('#lab [data-p]').forEach(b=>b.onclick=()=>{item.queue.push(Number(b.dataset.p));updateLine();touch()});
+ on('stepUndo',()=>{item.queue.pop();updateLine();touch()});
+ on('copyEnd',()=>{
+    const s=schedule(q,item.queue);if(s.clock!==s.total)return;
+    if(s.end.some((t,i)=>item.grid[i*3]&&item.grid[i*3]!==String(t))&&!confirm('用当前时间轴覆盖已填写的完成时刻？'))return;
+    s.end.forEach((t,i)=>item.grid[i*3]=String(t));
+    fill();touch();notify('已按你的时间轴写入完成时刻')
+ });
+ on('derive',()=>{
+    const updates=[];
+    for(const [i,[a,b]] of q.rr.rows.entries()){
+      const raw=item.grid[i*3];if(!raw?.trim())continue;
+      try{
+       const completion=calc(raw);
+       if(!Number.isInteger(completion)||completion<a+b)throw Error();
+       const turnaround=completion-a;
+       updates.push([i*3+1,String(turnaround)],[i*3+2,turnaround%b?turnaround+'/'+b:String(turnaround/b)])
+      }catch{notify('请检查 P'+(i+1)+' 的完成时刻');cells[i*3].focus();return}
+    }
+    if(!updates.length){notify('先在表格里填完成时刻，或用时间轴写入');return}
+    if(updates.some(([k,v])=>item.grid[k]&&item.grid[k]!==v)&&!confirm('用本次推算结果覆盖对应的周转和带权周转列？'))return;
+    updates.forEach(([k,v])=>item.grid[k]=v);
+    fill();touch();notify('已按填写的时刻推算，非整数保留分数')
+ });
+ updateLine()
+}
+
+function feedback(msg='',cls=''){
+  $('feedback').className=cls;set('feedback',msg);show('feedback',!!msg)
+}
+function solution(open){
+ show('explain',open);set('solution',open?'收起解析':'看解析');A($('solution'),'expanded',open);
+ if(!open){$('explain').replaceChildren();return}
+ const answers=q.bounds?[q.answer]:q.fields.map(f=>fieldName(f)+'　'+answerString(f));
+ const rr=q.rr;
+ const diff=rr?.sequence.findIndex((pid,i)=>i<item.queue.length&&item.queue[i]!==pid);
+ const info=rr&&item.queue.length ? (diff>=0?'时间轴从第 '+(diff+1)+' 段开始有差异。你排了 P'+(item.queue[diff]+1)+'，按题目约定应为 P'+(rr.sequence[diff]+1)+'。':item.queue.length===rr.sequence.length?'你排的时间轴与参考顺序一致。':'已排的 '+item.queue.length+' 段与参考顺序一致。'):'';
+ const worked=rr?`<div class="tableShell"><table><thead><tr><th>进程</th><th>完成</th><th>周转</th><th>带权周转</th></tr></thead><tbody>${rr.rows.map(([a,b],i)=>`<tr><td>${pid(i)}</td><td>${rr.finish[i]}</td><td>${rr.finish[i]-a}</td><td>${rr.finish[i]-a}/${b}</td></tr>`).join('')}</tbody></table></div><div style="margin:15px 0">${timeline(schedule(q,rr.sequence))}<div class="subtle">${info}</div></div>`:'';
+ $('explain').innerHTML=`<h3>参考答案</h3><div class="resultRow">${answers.map(a=>'<span>'+safe(a)+'</span>').join('')}</div>${worked}${solutionVisual()}<h3 style="margin-top:19px">解题过程 <span class="fine"> · 补充解析</span></h3><ol>${q.steps.map(s=>'<li>'+safe(s)+'</li>').join('')}</ol>`
+}
+function clearMarks(){
+ all('#fields [data-grade]').forEach(b=>b.textContent='核对这组');
+ all('#fields .entry').forEach(b=>{b.classList.remove('error','good');b.querySelector('span').replaceChildren();b.querySelector('input').removeAttribute('aria-invalid')});
+ feedback();solution(false);item.checked=false;
+}
+function grade(restore=false){
+ const fields=all('#fields input'),checks=[];
+ for(const [i,f] of q.fields.entries()){
+   const raw=fields[i].value.trim();
+   if(!raw){feedback('请先填写'+fieldName(f)+'，本次未计入进度。');if(!restore)fields[i].focus();return}
+   try{checks.push(checkField(f,raw))}
+   catch(e){feedback(fieldName(f)+'的算式无法计算。'+e.message+'，本次未计入进度。');if(!restore)fields[i].focus();return}
+ }
+ fields.forEach((el,i)=>{
+   const entry=el.parentElement;
+   entry.classList.toggle('good',checks[i]);entry.classList.toggle('error',!checks[i]);
+   entry.querySelector('span').innerHTML=icon(checks[i]?'check':'x');
+   A(el,'invalid',!checks[i])
+ });
+ const right=checks.filter(Boolean).length,ok=right===checks.length;
+ if(!restore&&!item.checked){
+    item.attempts++;if(ok)item.correct++;
+    item.verdict=ok?'yes':'no';item.checked=true;
+    touch(true,true);nav()
+ }
+ const missed=q.fields.filter((f,i)=>!checks[i]).map(fieldName);
+ feedback(ok?'回答正确'+(right>1?'，'+right+' 空全部正确。':'。'):checks.length===1?'还差一点。可再试一次，或查看提示。':'答对 '+right+' / '+checks.length+' 空。请再检查'+missed.slice(0,3).join('、')+(missed.length>3?'等 '+missed.length+' 空':'')+'。',ok?'good':'error');
+ if(ok){solution(true);show('clue',false);A($('hint'),'expanded',false)}
+}
+function answerForm(){
+ set('ansNote',q.note||(q.extra?'可直接填写算式':q.rr?'可填算式，按两位小数核对':q.bounds?'可直接填算式':'忽略空格和大小写'));
+ $('fields').className=q.bounds?'range':q.fields.length===1?'one':q.fields.length===3&&!q.fields.some(f=>f.wide)?'thirds':'';
+ $('fields').innerHTML=q.fields.map(fieldHTML).join(q.bounds?'<strong>≤ S ≤</strong>':'');
+ all('#fields [data-grade]').forEach(b=>b.onclick=()=>checkPart(b));
+ const inputs=all('#fields input');
+ inputs.forEach((el,i)=>{
+   el.value=item.draft[i]||'';
+   el.onfocus=()=>setTarget(el);
+   el.oninput=()=>{
+     let a;
+     const v=clean(el.value).replace(/\s/g,'');
+     if(q.bounds&&(a=v.match(/^(.+?)(?:≤|<=)[Ss](?:≤|<=)(.+)$/))){
+       inputs[0].value=a[1];inputs[1].value=a[2]
+     }else if(q.rr&&(a=v.match(/^(.+\..+)[,，;；](.+\..+)$/))){
+       inputs[0].value=a[1];inputs[1].value=a[2]
+     }
+     item.draft=inputs.map(f=>f.value);clearMarks();touch()
+   };
+   el.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&i+1<inputs.length&&!inputs[i+1].value){e.preventDefault();inputs[i+1].focus()}}
+ });
+ setTarget(inputs.find((el,i)=>!el.value&&!['process','rrseq','tracks'].includes(q.fields[i].form))||inputs[0]);
+ show('clue',false);set('clue',q.hint);A($('hint'),'expanded',false);
+ solution(false);feedback();
+ if(item.checked)grade(true)
+}
+$('answerForm').onsubmit=e=>{e.preventDefault();grade()};
+on('hint',()=>{show('clue',$('clue').hidden);A($('hint'),'expanded',!$('clue').hidden)});
+on('solution',()=>solution($('explain').hidden));
+on('redo',()=>{
+ item.draft=[];item.checked=false;answerForm();nav();touch(true,true);$('value0').focus();notify('已清空答案，保留演算和记录')
+});
+function render(){
+ q=questions.find(t=>t.id===state.current)||questions[0];item=state.items[q.id]??=fresh();
+ set('topic',q.topic);set('source',q.source||'原题 '+q.id);set('title',q.title);
+ set('kind',q.kind==='calc'?'计算题':'概念题');set('tag',q.tag+'　·　'+q.fields.length+' 空');
+ $('stem').innerHTML=safe(q.stem).replace(/（\s*）/g,'<span class="hole" aria-label="待填内容">　</span>');
+ answerForm();table();nav();loadPad();loadCalculator()
+}
+const drawing=$('ink'),notes=$('notes');
+let pen='ink',stroke=null,activePointer=null,lastErase=null,eraser=false;
+let undoNotes=[],undoLines=[],previousNotes='',groupAt=0;
+function rememberNote(force=false){
+ if(force||Date.now()-groupAt>550){
+   undoNotes.push(previousNotes);if(undoNotes.length>40)undoNotes.shift()
+ }
+ groupAt=Date.now();previousNotes=notes.value;item.notes=notes.value;touch()
+}
+function putText(el,text){
+ const start=el.selectionStart??el.value.length,end=el.selectionEnd??start;
+ el.setRangeText(text,start,end,'end')
+}
+for(const c of ['×','÷','²','≤','≥','→','≈']){
+ const b=document.createElement('button');b.textContent=c;b.onmousedown=e=>e.preventDefault();
+ b.onclick=()=>{notes.focus();putText(notes,c);rememberNote(true)};
+ $('symbols').append(b)
+}
+notes.oninput=()=>rememberNote();
+function drawPath(line){
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ p.setAttribute('stroke',colors[line.c]);p.setAttribute('stroke-width','2.3');
+ p.setAttribute('d',pathData(line.p));return p
+}
+function pathData(p){return 'M'+p.join(' ')+(p.length===2?'l.1 .1':'')}
+function redraw(){drawing.replaceChildren(...item.lines.map(drawPath))}
+function rememberLines(){undoLines.push(item.lines.slice());if(undoLines.length>24)undoLines.shift()}
+function penUI(){
+ all('#pens [data-color]').forEach(b=>{
+    b.style.setProperty('--pen',colors[b.dataset.color]);b.classList.toggle('active',!eraser&&pen===b.dataset.color);
+    A(b,'pressed',b.classList.contains('active'))
+ });
+ $('rubber').classList.toggle('active',eraser);A($('rubber'),'pressed',eraser);
+ drawing.style.cursor=eraser?'cell':'crosshair'
+}
+function mode(value){
+ const hand=value==='drawing';state.mode=value;
+ A($('typing'),'pressed',!hand);A($('drawing'),'pressed',hand);
+ show('notes',!hand);show('symbols',!hand);show('ink',hand);show('pens',hand);penUI()
+}
+function loadPad(){
+ stroke=null;activePointer=null;lastErase=null;
+ undoLines=[];undoNotes=[];groupAt=0;
+ notes.value=previousNotes=item.notes;
+ notes.scrollTop=0;mode(state.mode);redraw()
+}
+on('typing',()=>{mode('typing');touch(false)});
+on('drawing',()=>{mode('drawing');touch(false)});
+all('#pens [data-color]').forEach(b=>b.onclick=()=>{pen=b.dataset.color;eraser=false;penUI()});
+on('rubber',()=>{eraser=!eraser;penUI()});
+function point(e){
+ const r=drawing.getBoundingClientRect();
+ return [Math.max(0,Math.min(800,Math.round((e.clientX-r.left)*800/r.width))),Math.max(0,Math.min(510,Math.round((e.clientY-r.top)*510/r.height)))]
+}
+function erase(x,y){
+ const r=drawing.getBoundingClientRect(),sx=r.width/800,sy=r.height/510;
+ for(let k=item.lines.length-1;k>=0;k--){
+   const p=item.lines[k].p;
+   for(let i=0;i<p.length;i+=2){
+     const dx=((p[i+2]??p[i])-p[i])*sx,dy=((p[i+3]??p[i+1])-p[i+1])*sy;
+     const ox=(x-p[i])*sx,oy=(y-p[i+1])*sy;
+     const t=Math.max(0,Math.min(1,(ox*dx+oy*dy)/(dx*dx+dy*dy||1)));
+     if((ox-t*dx)**2+(oy-t*dy)**2<95){item.lines.splice(k,1);drawing.children[k].remove();touch();return}
+   }
+ }
+}
+drawing.onpointerdown=e=>{
+ if(activePointer!==null||e.button>0)return;
+ e.preventDefault();activePointer=e.pointerId;drawing.setPointerCapture?.(e.pointerId);
+ rememberLines();
+ const p=point(e);
+ if(eraser){lastErase=p;erase(...p);return}
+ stroke={c:pen,p};item.lines.push(stroke);drawing.append(drawPath(stroke));touch()
+};
+drawing.onpointermove=e=>{
+ if(activePointer===null||activePointer!==e.pointerId)return;
+ const [x,y]=point(e);
+ if(eraser){
+    if(!lastErase||Math.hypot(x-lastErase[0],y-lastErase[1])>3){lastErase=[x,y];erase(x,y)}
+ }else if(stroke){
+    const p=stroke.p;
+    if(p[p.length-2]!==x||p[p.length-1]!==y){p.push(x,y);drawing.lastChild.setAttribute('d',pathData(p));touch()}
+ }
+};
+drawing.onpointerup=drawing.onlostpointercapture=drawing.onpointercancel=e=>{
+ if(e.pointerId!==activePointer)return;
+ activePointer=null;stroke=null;lastErase=null;touch()
+};
+on('undo',()=>{
+ if(state.mode==='drawing'){
+   if(undoLines.length)item.lines=undoLines.pop();else item.lines.pop();
+   redraw()
+ }else{
+   if(!undoNotes.length){notify('当前没有可撤销的文字');return}
+   item.notes=previousNotes=notes.value=undoNotes.pop();groupAt=0
+ }
+ touch()
+});
+on('trash',()=>{
+ const hand=state.mode==='drawing';
+ if(!(hand?item.lines.length:item.notes.length))return;
+ if(!confirm('清空本题的'+(hand?'手写笔迹':'文字草稿')+'？'))return;
+ if(hand){rememberLines();item.lines=[];redraw();touch()}
+ else{notes.value='';rememberNote(true)}
+});
+
+const expr=$('expr');
+let result=null,completed=false;
+function compute(){
+ item.expr=expr.value;result=null;
+ $('result').classList.remove('invalid');
+ show('hexResult',false);if(!expr.value.trim()){set('result','0');return}
+ try{
+   result=calc(expr.value);set('result',fmt(result));
+   if(q.division&&Number.isSafeInteger(result)&&result>=0){show('hexResult');set('hexResult','十六进制　'+result.toString(16).toUpperCase()+'H')}
+ }catch(e){set('result',e.message);$('result').classList.add('invalid')}
+}
+function loadCalculator(){
+ expr.value=item.expr;completed=false;compute();
+ $('ansKey').disabled=!item.ans;$('ansKey').title=item.ans?'上次结果 '+item.ans:'按等号保存结果';
+ show('toField',q.kind==='calc')
+}
+expr.oninput=()=>{completed=false;compute();touch()};
+expr.onkeydown=e=>{if(e.key==='Enter'||e.key==='='){e.preventDefault();press('=')}};
+function valid(){
+ compute();if(result===null){notify('请先完成算式');return false}
+ return true
+}
+function saveAns(){
+ item.ans=fmt(result);$('ansKey').disabled=false;$('ansKey').title='上次结果 '+item.ans;touch()
+}
+function press(k){
+ let cursor=expr.selectionStart??expr.value.length,end=expr.selectionEnd??cursor;
+ const reset=v=>{expr.value=v;expr.setSelectionRange(v.length,v.length)};
+ if(k==='='){
+   if(!valid())return;saveAns();completed=true;reset(item.ans)
+ }else{
+   if(k==='AC')reset('');
+   else if(k==='退格'){
+     expr.setRangeText('',cursor===end?Math.max(0,cursor-1):cursor,end,'end')
+   }else if(k==='±'){
+     const v=expr.value;
+     reset(v?(/^-\(.+\)$/.test(v)&&!/[)][+*/×÷−-]/.test(v)?v.slice(2,-1):'-('+v+')'):'-')
+   }else{
+     if(completed&&!['+','−','×','÷','^','%'].includes(k))reset('');
+     putText(expr,k==='Ans'?(item.ans.startsWith('-')?'('+item.ans+')':item.ans):k)
+   }
+   completed=false
+ }
+ compute();touch();expr.scrollLeft=expr.scrollWidth
+}
+const keyList=['AC','(',')','退格','÷','7','8','9','^','×','4','5','6','%','−','1','2','3','±','+','0','.','00','='];
+for(const k of keyList){
+ const b=document.createElement('button');b.className='key '+
+  (k==='='?'eq':k==='AC'?'fn ac':['÷','×','−','+'].includes(k)?'op':/^[0-9.]+$/.test(k)?'':'fn');
+ if(k==='=')b.style.gridColumn='span 2';
+ if(k==='退格'){b.innerHTML=icon('delete');A(b,'label',k)}else b.textContent=k;
+ if(k==='%')b.title='百分数，除以 100';
+ b.onmousedown=e=>e.preventDefault();b.onclick=()=>press(k);
+ $('keys').append(b)
+}
+on('ansKey',()=>press('Ans'));
+on('toPaper',()=>{
+ if(!valid())return;
+ const record=expr.value+' = '+fmt(result);
+ notes.value+=(notes.value&&!notes.value.endsWith('\n')?'\n':'')+record+'\n';
+ rememberNote(true);saveAns();mode('typing');
+ if(innerWidth<=840)sheet('showPad');
+ notes.scrollTop=notes.scrollHeight;notify('已记到本题的文字草稿')
+});
+on('toField',()=>{
+ if(!valid())return;
+ saveAns();
+ const dest=fieldTarget||$('value0');if(innerWidth<=840)sheet();
+ const field=dest.closest('#fields'),f=field?q.fields[Number(dest.id.replace('value',''))]:null;
+ if(!dest.isConnected||f&&['tracks','process','rrseq'].includes(f.form)){notify('请先选择一个数值空格');return}
+ const prec=f?.precision||0,scale=10**prec;
+ dest.value=f?.form==='percent'?fmt(result):prec&&Math.abs(result)<1e10?(Math.round((result+1e-12)*scale)/scale).toFixed(prec):fmt(result);
+ dest.dispatchEvent(new Event('input',{bubbles:true}));
+ const empty=all('#fields input').find((el,i)=>!el.value&&!['process','rrseq','tracks'].includes(q.fields[i].form));
+ if(field&&empty)setTarget(empty);
+ if(innerWidth<=840)dest.scrollIntoView({block:'center'});
+ notify('已填入'+dest.dataset.target)
+});
+function avgColumn(col){
+ const cells=all('[data-cell]'),values=[];
+ for(let i=0;i<q.rr.rows.length;i++){
+   const entry=cells[3*i+col];
+   try{calc(entry.value)}catch{notify('请先填好 P'+(i+1)+' 的'+colLabels[col]);entry.focus();return}
+   const v=clean(entry.value);
+   values.push(/^[0-9.]+(\/[0-9.]+)?$/.test(v)?v:'('+v+')')
+ }
+ expr.value='('+values.join('+')+')÷'+values.length;completed=false;compute();touch();
+ setTarget($('value'+(col-1)));
+ if(innerWidth<=840)sheet('showCalc');else $('calc').scrollIntoView({block:'nearest'});
+ notify('已将'+colLabels[col]+'的平均式送入计算器')
+}
+function summarize(){
+ const attempted=questions.filter(status).length;
+ const notes=questions.filter(t=>{const d=state.items[t.id];return d&&(d.notes||d.lines.length||d.grid.some(Boolean)||d.queue.length||d.tracks?.length)}).length;
+ set('dataSummary','已练 '+attempted+' / '+questions.length+' 题，'+notes+' 题有草稿。备份包括每题的作答、收藏、演算表、笔迹和算式。')
+}
+on('dataBtn',()=>{
+ save();summarize();set('importStatus','');
+ if($('dataDialog').showModal)$('dataDialog').showModal();else $('dataDialog').setAttribute('open','')
+});
+on('closeData',()=>{const dlg=$('dataDialog');if(dlg.close)dlg.close();else dlg.removeAttribute('open')});
+on('saveData',()=>{
+ const a=document.createElement('a');
+ a.download='操作系统填空进度-'+new Date().toISOString().slice(0,10)+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()})],{type:'application/json;charset=utf-8'}));
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ set('importStatus','已请求下载，请保管好进度 JSON。')
+});
+function oldProgress(data){
+ const stats=data?.studyRecords?.questionStats,wrongs=data?.wrongQuestions;
+ if(data?.bankId!==oldId||!dict(stats)||!dict(wrongs))throw Error('请选择原操作系统题库的进度备份。');
+ const next=[];
+ for(const task of questions){
+   const st=stats[task.id]||{};
+   const old=legacyInfo({answered:st.answered,correct:st.correct,wrong:wrongs[task.id],last:Date.parse(st.lastAttempt)||0});
+   if(!old)continue;
+   const prev=state.items[task.id]?.legacy;
+   if(prev&&(prev.answered>old.answered||(prev.answered===old.answered&&prev.last>=old.last)))continue;
+   next.push([task.id,old])
+ }
+ if(!next.length)return '没有可新增的原库填空记录。';
+ for(const [id,old] of next){
+    const rec=state.items[id]??=fresh();rec.legacy=old
+ }
+ render();touch(false,true);summarize();return '已接续 '+next.length+' 题的原库统计，现有作答和草稿均保留。'
+}
+function integrate(data){
+ if(data?.format==='os-study-v1')return oldProgress(data);
+ if(data?.format!==key||!dict(data.items))throw Error('请选择本页或客观题版导出的进度 JSON。');
+ const next=[];
+ for(const task of questions){
+    if(!Object.hasOwn(data.items,task.id))continue;
+    const rec=sanitize(data.items[task.id],task);
+    const own=state.items[task.id];
+    const pickRecent=own&&own.updated>=rec.updated?own:rec;
+    const archiveOlder=own?.legacy,archiveNew=rec.legacy;
+    const chosen=archiveOlder&&(!archiveNew||archiveOlder.answered>archiveNew.answered||
+       (archiveOlder.answered===archiveNew.answered&&archiveOlder.last>=archiveNew.last))?archiveOlder:archiveNew;
+    if(pickRecent===own&&chosen===(own.legacy||null))continue;
+    next.push([task.id,{...pickRecent,legacy:chosen||null}])
+ }
+ if(!next.length)return '当前记录已是最新，未覆盖任何内容。';
+ if(!confirm('合并 '+next.length+' 题的记录和草稿？同一题按最近编辑的版本保留。'))return '已取消导入。';
+ for(const [id,r] of next)state.items[id]=r;
+ if(questions.some(t=>t.id===data.current))state.current=data.current;
+ $('filter').value='all';render();touch(false,true);summarize();return '已合并 '+next.length+' 题的练习记录和草稿。'
+}
+on('readData',()=>$('backupFile').click());
+$('backupFile').onchange=async()=>{
+ const f=$('backupFile').files[0];$('backupFile').value='';if(!f)return;
+ try{
+   if(f.size>32*1024*1024)throw Error('文件过大，请检查是否选中了进度文件。');
+   const data=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+   set('importStatus',integrate(data))
+ }catch(e){set('importStatus','导入失败。'+(e instanceof SyntaxError?'请检查 JSON 格式。':e.message))}
+};
+on('sameSite',()=>{
+ try{
+  const get=k=>JSON.parse(localStorage.getItem(oldPrefix+k+'::'+oldId)||'null');
+  const studyRecords=get('studyRecords'),wrongQuestions=get('wrongQuestions')||{};
+  if(!studyRecords&&!Object.keys(wrongQuestions).length){set('importStatus','当前地址没有原库记录。本地文件不能读取 GitHub Pages 的进度，请改用导入备份。');return}
+  set('importStatus',oldProgress({bankId:oldId,studyRecords:studyRecords||{questionStats:{}},wrongQuestions}))
+ }catch{set('importStatus','无法读取当前地址的旧记录。请改用导入备份。')}
+});
+function parseProcess(v) {
+ const val=clean(v).toUpperCase().replace(/进程|作业/g,'').replace(/(?:[-=]+>|[，,、;；→\s|/]+)/g,'').replace(/P(?=\d)/g,'');
+ return /^[1-9]+$/.test(val)?val:''
+}
+function trackList(v){
+ const t=clean(v).replace(/[-=]+>|[，,、;；→\s|/]+/g,' ').trim();
+ return /^\d+(?: +\d+)+$/.test(t)?t.split(/ +/).map(Number).join(','):''
+}
+function evaluateNew(f,raw){
+ const v=clean(raw),match=[f.answer,...(f.other||[])],type=f.form;
+ if(type==='process'||type==='rrseq'){
+   const got=parseProcess(v), key=parseProcess(f.answer);
+   return got===key||(type==='rrseq'&&got===key+'1111')
+ }
+ if(type==='tracks')return match.some(a=>trackList(v)===trackList(a));
+ if(type==='segment'&&/越界/.test(f.answer))return ['越界中断','越界','中断','地址越界','地址越界中断','段越界','段越界中断'].includes(normal(v));
+ if(type==='segment'&&/[\u3400-\u9fff]/.test(v)&&!/字节$/.test(v))return false;
+ if(type==='percent'){
+   const value=calc(v),expect=Number(f.answer.replace('%','')),k=10**f.precision;
+   const percent=/%/.test(v)||Math.abs(value)<=1?100*value:value;
+   return Math.round((percent+1e-10)*k)===Math.round(expect*k)
+ }
+ if(type==='address'){
+   const plain=v.replace(/\s/g,'').toUpperCase();
+   const got=/^[0-9A-F]+$/.test(plain)&&/[A-F]/.test(plain)&&!/^\d+B$/.test(plain)?parseInt(plain,16):calc(plain.replace(/^([0-9]+)B$/,'$1'));
+   const correct=/H$/i.test(f.answer)?parseInt(f.answer,16):Number(f.answer);
+   return Math.abs(got-correct)<1e-9
+ }
+ let math=v.replace(/(毫秒|ms|次|个磁道|磁道|字节|B)$/i,'').trim();
+ const got=calc(math);
+ if(type==='ms')return match.some(a=>Math.abs(got-parseFloat(a))<1e-10);
+ const k=10**(f.precision||0);
+ return f.precision?Math.round((got+1e-10)*k)===Math.round(Number(f.answer)*k):Math.abs(got-Number(f.answer))<1e-10
+}
+function fieldName(f){return (f.group?f.group+' · ':'')+f.label}
+function answerString(f){
+ if(f.form==='ms')return [...new Set([f.answer,...(f.other||[])].map(a=>parseFloat(a)))].join(' 或 ')+' ms';
+ if(f.form==='address'&&/H$/i.test(f.answer))return f.answer+'（'+parseInt(f.answer,16)+'）';
+ return f.answer
+}
+function fieldHTML(f,i){
+ const first=!!f.group&&q.fields[i-1]?.group!==f.group;
+ const head=first?`<div class="part"><strong>${safe(f.group)}</strong><button type="button" class="link" data-grade="${i}">核对这组</button></div>`:'';
+ const holder={rrseq:'依次输入作业编号',process:'可填连续数字或 P 编号',tracks:'按移动顺序填写磁道号',percent:'百分比或分数',segment:'地址或中断类型',address:'十进制或十六进制',ms:'毫秒'}[f.form]||(q.kind==='text'?'在这里输入答案':q.bounds?'数值':'数值或算式');
+ return head+`<div class="field ${f.wide?'wide':''}"><label for="value${i}">${safe(f.label)}</label><div class="entry"><input type="text" id="value${i}" data-target="${safe(fieldName(f))}" aria-label="${safe(fieldName(f))}" placeholder="${holder}" spellcheck="false" autocomplete="off" enterkeyhint="${i===q.fields.length-1?'done':'next'}"><span aria-hidden="true"></span></div></div>`
+}
+function mark(el,ok){
+ const entry=el.parentElement;
+ entry.classList.toggle('good',ok);entry.classList.toggle('error',!ok);
+ entry.querySelector('span').innerHTML=icon(ok?'check':'x');A(el,'invalid',!ok)
+}
+function checkPart(b){
+ const start=Number(b.dataset.grade),group=q.fields[start].group;
+ const pairs=q.fields.map((f,i)=>[f,$('value'+i)]).filter(([f])=>f.group===group);
+ const results=[];
+ for(const [f,el] of pairs){
+   if(!el.value.trim()){notify('请先填写'+fieldName(f));el.focus();return}
+   try{results.push(checkField(f,el.value))}catch(e){notify(e.message);el.focus();return}
+ }
+ pairs.forEach((pair,i)=>mark(pair[1],results[i]));
+ const label=group+' · '+results.filter(Boolean).length+' / '+pairs.length+' 正确';
+ b.textContent=results.every(Boolean)?'核对这组 ✓':'重新核对';
+ notify(label+'，整题提交后计入进度')
+}
+function dataTable(matrix,caption,cls=''){
+ const render=(row,cell)=>'<tr>'+row.map(v=>'<' + cell +'>'+safe(v)+'</'+cell+'>').join('')+'</tr>';
+ return `<div class="tableShell ${cls}"><table aria-label="${safe(caption)}"><thead>${render(matrix[0],'th')}</thead><tbody>${matrix.slice(1).map(a=>render(a,'td')).join('')}</tbody></table></div>`
+}
+function solutionVisual(){
+ if(q.charts){
+   return '<div class="reference"><h3>运行时间图</h3><div class="subtle">段下方标注开始时刻，最右侧是结束时刻。'+(q.io?'灰色段为空闲。':'')+'</div>'+q.charts.map(row=>{
+     let t=0,html='',ticks='';
+     const total=row.parts.reduce((n,p)=>n+p[1],0);
+     for(const [id,duration] of row.parts){
+       const i='ABC'.includes(id)?'ABC'.indexOf(id):Number(id)-1;
+       const c=id==='–'?'var(--line)':palette[i];
+       html+=`<div class="slice ${id==='–'?'vacant':''}" style="--pc:${c};width:${duration/total*100}%" title="${t}–${t+duration}">${id}</div>`;
+       ticks+=`<span style="left:${100*t/total}%">${t}</span>`;t+=duration
+     }
+     return `<div class="referenceName">${safe(row.name)}</div><div class="chartScroll"><div style="min-width:${Math.max(250,row.parts.length*28,q.io?total*2.7:total*21)}px"><div class="track">${html}</div><div class="ticks">${ticks}<span style="left:100%">${total}</span></div></div></div>`
+   }).join('')+'</div>'
+ }
+ if(q.mem){
+   const m=q.mem;
+   return '<div class="reference"><h3>逐次访问结果</h3>'+dataTable([['页号',...m.seq],...Array.from({length:m.frames},(_,i)=>['块 '+(i+1),...m.cols.map(c=>c[i]||'–')]),['处理',...m.cols.map(c=>c[m.frames])]],'置换过程','trace')+'</div>'
+ }
+ if(q.disk){
+   const d=q.disk;
+   return '<div class="reference"><h3>寻道过程</h3>'+dataTable([['磁道',d.start,...d.path],['移动','–',...d.moves]],'寻道过程','trace')+'</div>'
+ }
+ return ''
+}
+function extraTable(){
+ let html=q.givenTable?dataTable(q.givenTable,q.title+'题目数据'):'';
+ if(q.rule)html+=`<p class="subtle">${safe(q.rule)}</p>`;
+ $('given').innerHTML=html;
+ if(q.cpu)cpuSheet();
+ if(q.mem)memorySheet();
+ if(q.disk)diskSheet();
+ if(q.division)divideSheet();
+ if(q.io){
+    $('lab').innerHTML='<div class="line"><span class="subtle">在草稿纸上分两行画出 CPU 与 I/O 的占用时间。</span><button class="link" id="paintTime">'+icon('pen')+'画时间图</button></div>';
+    on('paintTime',()=>{mode('drawing');sheet('big');touch(false)})
+ }
+}
+function cell(index,caption,cls=''){
+ return `<td data-edit class="${cls}"><input placeholder="·" data-work="${index}" aria-label="${safe(caption)}" data-target="${safe(caption)}" spellcheck="false" autocomplete="off" /></td>`
+}
+function connectCells(){
+ all('[data-work]').forEach(el=>{
+   const idx=Number(el.dataset.work);
+   el.value=item.grid[idx]||'';
+   el.onfocus=()=>setTarget(el);
+   el.oninput=()=>{item.grid[idx]=el.value;touch()};
+   el.onkeydown=e=>{
+     if(e.key==='Enter'){
+       e.preventDefault();const inputs=all('[data-work]'),next=inputs[inputs.indexOf(el)+1];
+       if(next)next.focus();else el.blur()
+     }
+   }
+ })
+}
+function cleanLabel(group,name){return (group?group+' ':'')+name}
+function sendCalc(v,dest,info){
+ expr.value=v;completed=false;compute();touch();
+ if(dest)setTarget(dest);
+ if(innerWidth<=840)sheet('showCalc');else $('calc').scrollIntoView({block:'nearest'});
+ if(info)notify(info)
+}
+function cpuSheet(){
+ const c=q.cpu,classes=c.groups;
+ const chosen=Math.min(num(item.sub),classes.length-1);
+ const start=chosen*c.rows.length*3;
+ const targets=q.fields.map((f,i)=>[f,i]).filter(([f])=>!f.group||f.group===classes[chosen]).filter(([f])=>f.form==='num').map(a=>a[1]);
+ const last=c.wait?'等待':'带权周转';
+ const groupTabs=classes.length>1?`<div class="sheetTabs">${classes.map((g,i)=>`<button aria-pressed="${i===chosen}" data-tab="${i}">${safe(g)}</button>`).join('')}</div>`:'';
+ $('lab').innerHTML=`<div class="labTitle"><b>${icon('pen')}周转演算表</b><button id="toggleGrid" class="link" aria-expanded="${!!item.open}">${item.open?'收起演算表':'展开演算表'}</button></div>
+ <div id="extraWork" ${item.open?'':'hidden'}>${groupTabs}<div class="tableShell"><table aria-label="周转演算表"><thead><tr><th>进程</th><th>完成</th><th>周转</th><th>${last}</th></tr></thead><tbody>
+ ${c.rows.map((r,i)=>'<tr><td>'+pid(i)+'</td>'+['完成','周转',last].map((s,j)=>cell(start+i*3+j,'P'+(i+1)+' '+s)).join('')+'</tr>').join('')}</tbody></table></div>
+ <div class="line tableHelp"><span class="subtle">只作草稿，不计分</span><button class="link" id="cpuDerive">由完成时刻推算后两列</button></div>
+ <div class="averageTools"><span class="subtle">送入计算器</span><button class="link" id="cpuAvg1">平均周转</button><button class="link" id="cpuAvg2">平均${last}</button></div></div>`;
+ connectCells();
+ on('toggleGrid',()=>{item.open=!item.open;touch();cpuSheet();setTarget($('value'+targets[0]))});
+ all('#lab [data-tab]').forEach(b=>b.onclick=()=>{item.sub=Number(b.dataset.tab);touch();cpuSheet();setTarget($('value'+q.fields.findIndex(f=>f.group===classes[item.sub]&&f.form==='num')))});
+ const cells=all('#extraWork [data-work]');
+ on('cpuDerive',()=>{
+    const changes=[];
+    for(const [i,[arrive,run]] of c.rows.entries()){
+       const el=cells[i*3],raw=el.value.trim();if(!raw)continue;
+       try{
+          const finish=calc(raw),turn=Number(fmt(finish-arrive));
+          if(turn+1e-10<run)throw Error();
+          changes.push([i*3+1,String(turn)],[i*3+2,c.wait?fmt(turn-run):Number.isInteger(turn/run)?String(turn/run):turn+'/'+run])
+       }catch{el.focus();notify('请检查 P'+(i+1)+' 的完成时刻');return}
+    }
+    if(!changes.length){notify('先在表格里填完成时刻');return}
+    if(changes.some(([k,v])=>cells[k].value&&cells[k].value!==v)&&!confirm('用推算结果更新后两列？'))return;
+    for(const [k,v] of changes){cells[k].value=v;item.grid[start+k]=v}
+    touch();notify('已按你填写的完成时刻推算')
+ });
+ for(const j of [1,2])on('cpuAvg'+j,()=>{
+   const terms=[];
+   for(let i=0;i<c.rows.length;i++){
+     const el=cells[3*i+j];
+     try{calc(el.value);terms.push('('+el.value.trim()+')')}catch{notify('请检查 P'+(i+1)+' 的'+(j===1?'周转时间':last));el.focus();return}
+   }
+   sendCalc('('+terms.join('+')+')÷'+terms.length,$('value'+targets[j-1]),'平均式已送入计算器')
+ })
+}
+function memorySheet(){
+ const m=q.mem,n=m.seq.length;
+ $('lab').innerHTML=`<div class="labTitle"><b>页面访问序列</b><button class="link" id="switchMem" aria-expanded="${!!item.open}">${item.open?'收起演算表':'展开演算表'}</button></div>
+ <div class="tokens">${m.seq.map(v=>`<span>${v}</span>`).join('')}</div>
+ <div id="memWork" ${item.open?'':'hidden'}><p class="subtle">按列填写各块中的页号。点最下排切换初装、命中或置换，可横向滚动。</p>
+ <div class="tableShell trace"><table aria-label="页面置换草稿"><thead><tr><th>页号</th>${m.seq.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>
+ ${Array.from({length:m.frames},(_,i)=>'<tr><th>块 '+(i+1)+'</th>'+m.seq.map((x,j)=>cell(i*n+j,'第 '+(j+1)+' 次访问，块 '+(i+1))).join('')+'</tr>').join('')}
+ <tr><th>处理</th>${m.seq.map((x,j)=>`<td><button class="memoryStep" data-step="${j}" aria-label="第 ${j+1} 次访问结果">·</button></td>`).join('')}</tr></tbody></table></div>
+ <p class="subtle" id="memCount"></p></div>`;
+ on('switchMem',()=>{item.open=!item.open;touch();memorySheet();setTarget($('value0'))});
+ connectCells();
+ const tags=['·','初装','命中','置换'];
+ function recount(){
+   const status=m.seq.map((v,i)=>item.grid[n*m.frames+i]||'·');
+   const hits=status.filter(x=>x==='命中').length,swaps=status.filter(x=>x==='置换').length,misses=swaps+status.filter(x=>x==='初装').length;
+   set('memCount','草稿统计　已标 '+(hits+misses)+' / '+n+'　缺页 '+misses+'　置换 '+swaps+'　命中 '+hits)
+ }
+ all('#lab [data-step]').forEach(b=>{
+    const k=n*m.frames+Number(b.dataset.step);
+    function paint(){
+       b.textContent=tags.includes(item.grid[k])?item.grid[k]:'·';
+       b.className='memoryStep flag'+tags.indexOf(b.textContent)
+    }
+    b.onclick=()=>{item.grid[k]=tags[(tags.indexOf(b.textContent)+1)%4];paint();recount();touch()};paint()
+ });
+ recount()
+}
+
+function diskSheet(){
+ const d=q.disk;
+ const seq=item.tracks||[],points=[d.start,...seq];
+ const deltas=seq.map((v,i)=>Math.abs(v-points[i]));
+ const total=deltas.reduce((a,b)=>a+b,0),finished=seq.length===d.requests.length;
+ const summary=seq.length?'已选 '+seq.length+' / '+d.requests.length+'　距离 '+total:'从 '+d.start+' 出发';
+ $('lab').innerHTML=`<div class="labTitle"><b>磁道请求序列</b><span class="subtle">${summary}</span><button class="icon" id="trackUndo" title="撤回上一步" aria-label="撤回上一步" ${seq.length?'':'disabled'}>${icon('undo')}</button></div>
+ <div class="tokens">${d.requests.map(x=>`<button data-track="${x}" ${seq.includes(x)?'disabled':''}>${x}</button>`).join('')}</div>
+ <p class="subtle">点选磁道记录你的移动顺序，演算过程不计分。</p>
+ ${seq.length?'<div class="seekLine">'+points.join(' → ')+'</div><div class="subtle">各段距离　'+deltas.join(' + ')+' = '+total+'</div>':''}
+ ${finished?'<div class="averageTools"><button class="link" id="takeDistance">填入总距离</button><button class="link" id="trackSecond">'+(q.fields[1].form==='tracks'?'填入移动序列':'求平均并送入计算器')+'</button></div>':''}`;
+ all('[data-track]').forEach(b=>b.onclick=()=>{item.tracks=[...seq,Number(b.dataset.track)];diskSheet();touch()});
+ on('trackUndo',()=>{item.tracks=seq.slice(0,-1);diskSheet();touch()});
+ const place=(i,v)=>{const el=$('value'+i);el.value=v;el.dispatchEvent(new Event('input'));notify('已填入'+q.fields[i].label)};
+ if(finished){
+   on('takeDistance',()=>place(0,total));
+   on('trackSecond',()=>q.fields[1].form==='tracks'?place(1,seq.join('，')):sendCalc(total+'÷'+seq.length,$('value1'),'平均寻道长度已送入计算器'))
+ }
+}
+function divideSheet(){
+ $('lab').innerHTML=`<div class="labTitle"><b>${icon('calc')}带余除法</b><span class="subtle">仅作演算，不计分</span></div>
+ <div class="divide"><input id="numA" placeholder="输入地址或算式" aria-label="被除数" spellcheck="false"><strong>÷</strong><input id="numB" aria-label="除数" spellcheck="false"><button class="link" id="divideNow">计算</button></div>
+ <p class="subtle" id="divOut" role="status">可用十进制，也可以用 0x 前缀或 H 后缀输入十六进制。</p>`;
+ $('numA').value=item.grid[0]||'';$('numB').value=item.grid[1]||String(q.division);
+ function run(quiet=false){
+   try{
+     const a=calc($('numA').value),b=calc($('numB').value);
+     if(!Number.isSafeInteger(a)||a<0||!Number.isSafeInteger(b)||b<=0)throw Error('请使用非负整数和正整数除数');
+     const n=Math.floor(a/b),r=a%b;
+     set('divOut','商 '+n+'（'+n.toString(16).toUpperCase()+'H）　余数 '+r+'（'+r.toString(16).toUpperCase()+'H）');
+     item.grid[0]=$('numA').value;item.grid[1]=$('numB').value;item.grid[2]='1';if(quiet!==true)touch()
+   }catch(e){set('divOut',e.message)}
+ }
+ ['numA','numB'].forEach((id,i)=>{
+   $(id).oninput=()=>{item.grid[i]=$(id).value;item.grid[2]='';set('divOut','点击计算查看商和余数。');touch()};
+   $(id).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run()}}
+ });
+ on('divideNow',run);
+ if(item.grid[2])run(true)
+}
+
+applyTheme();render();
+})();
+</script>
+</body></html>
