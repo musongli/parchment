@@ -1614,7 +1614,7 @@
         .fa-trash,.fa-trash-alt{--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%206h18M6%206l1%2015h10l1-15M9%206V3h6v3m-5%204v7m4-7v7%22/%3E%3C/svg%3E")}
         .fa-trophy{--symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h12v6a6%206%200%200%201-12%200zM6%205H2q0%207%205%207m11-7h4q0%207-5%207M12%2015v5m-4%201h8%22/%3E%3C/svg%3E")}
         .question-header{gap:10px;align-items:flex-start;flex-wrap:wrap}
-        .question-title{font-size:1.02rem;line-height:1.6;letter-spacing:0;flex:1 1 300px}
+        .question-title{font-size:1.02rem;line-height:1.6;letter-spacing:0;min-width:0}
         .question-title small{display:inline-block;white-space:nowrap;font-size:.84em;line-height:1.6}
         .question-meta{flex-shrink:0;align-self:center}
         .config-group{min-width:0}
@@ -1628,8 +1628,18 @@
         .answer-header{flex-wrap:wrap}
         #orderQuestionId,#textFilter{font:inherit;padding:10px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius-sm)}
         #matchedCount{font-size:.9rem;color:var(--ink-soft);margin-bottom:10px}
+        /* 横排时设置列宽，切为纵排后让标题和判分说明按内容撑开。 */
+        @media(min-width:769px){
+          .question-title{flex:1 1 300px}
+          .key-info-group{flex:2 1 340px}
+        }
+        @media(max-width:768px){
+          .question-header,.config-row{flex-wrap:nowrap}
+          .question-title,.config-row>.config-group{width:100%;flex:0 0 auto}
+          .question-meta{align-self:flex-start;max-width:100%}
+          .sourceNote{margin:0}
+        }
         @media(max-width:720px){
-          .config-row>.config-group{width:100%;flex:1 1 100%}
           .hero-kicker{font-size:11px;letter-spacing:.06em}
           .question-title{font-size:.97rem}
           .question-header{gap:5px}
@@ -1757,7 +1767,7 @@
                         <label for="practiceMode">练习模式</label>
                         <select id="practiceMode"><option value="random">随机练习</option><option value="weak">薄弱环节</option><option value="untouched">未做题</option><option value="wrong">错题练习</option><option value="flagged">答案有分歧的题</option></select>
                     </div>
-                    <div class="config-group" style="flex:2 1 340px">
+                    <div class="config-group key-info-group">
                         <details class="sourceNote" id="keyInfo">
                             <summary>判分依据与原题编号</summary>
                             <p>内置题目按汇总答案判分。15 题与章节 Word 的选择不同。第一章多选第 15 题的汇总答案含无效字母 O，采用章节答案 ABC。</p>

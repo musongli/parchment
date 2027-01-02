@@ -400,29 +400,78 @@
             flex-shrink: 0;
         }
 
-        .option.correct-option,
-        .multi-option.correct-option {
-            background: var(--ok-tint) !important;
-            border-color: var(--ok-line) !important;
-            border-left: 3px solid var(--ok);
+        /* 提交后用判题结果着色，避免系统把禁用的复选框统一画成灰色。 */
+        .graded .options-container {
+            pointer-events: none;
+        }
+
+        .graded .option, .graded .multi-option {
+            cursor: default;
+            align-items: baseline;
             color: var(--ink-2);
         }
 
-        .option.wrong-option,
-        .multi-option.wrong-option {
-            background: var(--bad-tint) !important;
-            border-color: var(--bad-line) !important;
-            border-left: 3px solid var(--bad);
-            color: var(--ink-2);
+        .graded .correct-option, .graded .option.unselected-correct {
+            --result: var(--ok);
+            --result-text: var(--ok-text);
+            background: var(--ok-tint);
+            border-color: var(--ok-line);
+            border-left: 3px solid var(--result);
         }
 
-        .option.unselected-correct,
-        .multi-option.unselected-correct {
-            background: var(--ok-tint) !important;
-            border-color: var(--ok-line) !important;
-            border-left: 3px solid var(--ok);
-            opacity: 0.85;
+        .graded .wrong-option {
+            --result: var(--bad);
+            --result-text: var(--bad-text);
+            background: var(--bad-tint);
+            border-color: var(--bad-line);
+            border-left: 3px solid var(--result);
         }
+
+        .graded .multi-option.unselected-correct {
+            --result: var(--warn);
+            --result-text: var(--warn-text);
+            background: var(--warn-tint);
+            border-color: var(--warn-line);
+            border-left: 3px solid var(--result);
+        }
+
+        .graded .options-container input {
+            -webkit-appearance: none;
+            appearance: none;
+            align-self: flex-start;
+            margin-top: 0.42rem;
+            width: 0.94rem;
+            height: 0.94rem;
+            border: 1.5px solid var(--result, var(--line-2));
+            border-radius: 3px;
+            opacity: 1;
+            accent-color: var(--result, var(--ink-soft));
+            position: relative;
+        }
+
+        .graded .option input { border-radius: 50%; }
+        .graded .options-container input:checked { background: var(--result); }
+        .graded .options-container input:checked::after {
+            content: "";
+            position: absolute;
+            left: 29%;
+            top: 4%;
+            width: 28%;
+            height: 56%;
+            border: solid var(--on-accent);
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .choice-status {
+            margin-left: auto;
+            flex-shrink: 0;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--result-text);
+        }
+
+        .graded .wrong-answer .answer-header { color: var(--bad-text); }
 
         .blank-answer {
             width: 100%;
@@ -456,8 +505,8 @@
         }
 
         .wrong-answer {
-            border-left-color: var(--bad);
             border-color: var(--bad-line);
+            border-left-color: var(--bad);
             background-color: var(--bad-tint);
         }
 
@@ -1708,8 +1757,15 @@
                 </div>
                 <button class="btn btn-primary" id="orderStartBtn"><i class="fas fa-play"></i> 开始顺序练习</button>
             </div>
-            <div id="orderQuestionContainer">
-                <!-- 单题显示区域，开始后填充 -->
+            <div id="orderPracticeArea" style="scroll-margin-top:16px;">
+                <div class="progress-container" style="margin-bottom:18px;">
+                    <div class="progress-text" style="margin-bottom:6px;" aria-live="polite">
+                        <span>题库总进度　<span id="orderStudiedCount"></span></span>
+                        <span id="orderMasteryLevel"></span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="orderProgressFill"></div></div>
+                </div>
+                <div id="orderQuestionContainer"></div>
             </div>
         </div>
 
@@ -2335,6 +2391,7 @@
             updateWrongQuestionCount();
             // 顺序练习里存的是旧题库的题目对象：切库 / 导入 / 删除后必须重建，否则还停在旧题上
             reloadOrderPractice(bankSwitched);
+            displayProgressPage();
             if (document.getElementById('question-list') &&
                 document.getElementById('question-list').classList.contains('active')) {
                 displayAllQuestions();
@@ -2495,9 +2552,13 @@
         let orderQuestions = [];
         let orderCurrentIndex = 0;
         let orderUserAnswers = {};
+        const orderGraded = new Set();
         let isOrderPractice = false;
         let currentQuestions = [];
         let userAnswers = {};
+        let quizSubmitted = false;
+        let examQuestions = [];
+        let examAnswers = {};
         let examInProgress = false;
         let examTimer = null;
         let examTimeRemaining = 0;
@@ -3089,6 +3150,9 @@
         }
 
         function generateRandomQuiz() {
+            quizSubmitted = false;
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBottomBtn').disabled = false;
             currentQuestions = [];
             userAnswers = {};
             practiceStartTime = Date.now();
@@ -3135,20 +3199,20 @@
             return null;
         }
 
-        function displayQuestions(readonly = false, userAnswersMap = {}, containerId = null) {
-            const container = containerId ? document.getElementById(containerId) : document.getElementById(
-            examInProgress ? 'examQuestionsList' : 'questionsList');
+        function displayQuestions(questions = currentQuestions, options = {}) {
+            const container = document.getElementById(options.mode === 'exam' ? 'examQuestionsList' : 'questionsList');
             container.innerHTML = '';
-            if (currentQuestions.length === 0) {
+            if (!questions.length) {
                 container.innerHTML = '<div class="no-data"><i class="fas fa-exclamation-circle"></i><p>没有找到符合条件的题目</p></div>';
                 return;
             }
-            currentQuestions.forEach((q, idx) => {
-                container.appendChild(createQuestionElement(q, idx, readonly, userAnswersMap));
+            questions.forEach((q, idx) => {
+                container.appendChild(createQuestionElement(q, idx, options));
             });
         }
 
-        function createQuestionElement(question, index, readonly = false, userAnswersMap = {}) {
+        function createQuestionElement(question, index, { mode = 'quiz', answers = userAnswers, readonly = false } = {}) {
+            const prefix = mode === 'quiz' ? '' : mode + '-';
             const div = document.createElement('div');
             div.className = 'question-container';
             div.dataset.id = question.id;
@@ -3162,48 +3226,40 @@
                 if (question.type === 'single') {
                     cleanOptions.forEach((opt, i) => {
                         optionsHtml +=
-                            `<div class="option" data-option="${i}"><input type="radio" name="q-${index}" id="opt-${index}-${i}" value="${i}"><label for="opt-${index}-${i}">${String.fromCharCode(65+i)}. ${opt}</label></div>`;
+                            `<div class="option" data-option="${i}"><input type="radio" name="${prefix}q-${index}" id="${prefix}opt-${index}-${i}" value="${i}"><label for="${prefix}opt-${index}-${i}">${String.fromCharCode(65+i)}. ${opt}</label></div>`;
                     });
                     inputHtml = `<div class="options-container">${optionsHtml}</div>`;
                 } else if (question.type === 'judge') {
                     optionsHtml = `
-                <div class="option" data-option="对"><input type="radio" name="q-${index}" id="opt-${index}-true" value="对"><label for="opt-${index}-true">对</label></div>
-                <div class="option" data-option="错"><input type="radio" name="q-${index}" id="opt-${index}-false" value="错"><label for="opt-${index}-false">错</label></div>
+                <div class="option" data-option="对"><input type="radio" name="${prefix}q-${index}" id="${prefix}opt-${index}-true" value="对"><label for="${prefix}opt-${index}-true">对</label></div>
+                <div class="option" data-option="错"><input type="radio" name="${prefix}q-${index}" id="${prefix}opt-${index}-false" value="错"><label for="${prefix}opt-${index}-false">错</label></div>
             `;
                     inputHtml = `<div class="options-container">${optionsHtml}</div>`;
                 } else if (question.type === 'multi') {
                     cleanOptions.forEach((opt, i) => {
                         optionsHtml +=
-                            `<div class="multi-option" data-option="${i}"><input type="checkbox" name="q-${index}" id="opt-${index}-${i}" value="${i}"><label for="opt-${index}-${i}">${String.fromCharCode(65+i)}. ${opt}</label></div>`;
+                            `<div class="multi-option" data-option="${i}"><input type="checkbox" name="${prefix}q-${index}" id="${prefix}opt-${index}-${i}" value="${i}"><label for="${prefix}opt-${index}-${i}">${String.fromCharCode(65+i)}. ${opt}</label></div>`;
                     });
                     inputHtml = `<div class="options-container">${optionsHtml}</div>`;
                 } else if (question.type === 'blank') {
-                    inputHtml = `<input type="text" class="blank-answer" id="blank-${index}" placeholder="请输入答案...">`;
+                    inputHtml = `<input type="text" class="blank-answer" id="${prefix}blank-${index}" placeholder="请输入答案...">`;
                 }
                 var answerHtml = `
-            <div class="correct-answer" id="correct-answer-${index}" style="display:none;">
+            <div class="correct-answer" id="${prefix}correct-answer-${index}" style="display:none;">
                 <div class="answer-header"><i class="fas fa-check-circle"></i> 正确答案</div>
-                <div id="answer-content-${index}"></div>
-                <div class="analysis-box" id="analysis-box-${index}" style="display:none;">
+                <div class="answer-content" id="${prefix}answer-content-${index}"></div>
+                <div class="analysis-box" id="${prefix}analysis-box-${index}" style="display:none;">
                     <div class="analysis-label"><i class="fas fa-lightbulb"></i> 解析</div>
-                    <div id="analysis-content-${index}"></div>
+                    <div class="analysis-content" id="${prefix}analysis-content-${index}"></div>
                 </div>
             </div>
         `;
             } else {
                 // ---- 只读模式 ----
-                const userAns = userAnswersMap[question.id] || '';
+                const userAns = answers[question.id] || '';
                 const correctAns = question.answer;
-                let correctOptions = [];
-                let userSelected = [];
-                if (question.type === 'single' || question.type === 'judge') {
-                    correctOptions = [correctAns.toString()];
-                    if (userAns) userSelected = [userAns];
-                } else if (question.type === 'multi') {
-                    correctOptions = Array.isArray(correctAns) ? correctAns.map(String) : correctAns.split(',').map(s => s
-                        .trim());
-                    if (userAns) userSelected = userAns.split(',').map(s => s.trim());
-                }
+                const correctOptions = choiceValues(correctAns);
+                const userSelected = choiceValues(userAns);
                 if (question.type === 'single' || question.type === 'multi') {
                     cleanOptions.forEach((opt, i) => {
                         const val = i.toString();
@@ -3233,21 +3289,7 @@
                 <div><strong>正确答案：</strong>${correctAns}</div>
             </div>`;
                 }
-                let correctText = '';
-                if (question.type === 'single') {
-                    const optIdx = parseInt(correctAns);
-                    correctText = `${String.fromCharCode(65+optIdx)}. ${cleanOptionText(question.options[optIdx])}`;
-                } else if (question.type === 'judge') {
-                    correctText = correctAns;
-                } else if (question.type === 'multi') {
-                    let ansArr = Array.isArray(correctAns) ? correctAns.map(String) : correctAns.split(',').map(s => s
-                        .trim());
-                    correctText = ansArr.map(idx =>
-                        `${String.fromCharCode(65+parseInt(idx))}. ${cleanOptionText(question.options[parseInt(idx)])}`
-                        ).join('; ');
-                } else if (question.type === 'blank') {
-                    correctText = correctAns;
-                }
+                const correctText = formatCorrectAnswer(question);
                 const analysisText = question.analysis && question.analysis.trim() ? question.analysis : '暂无解析';
                 var answerHtml = `
             <div class="correct-answer" style="display:block;margin-top:20px;">
@@ -3262,7 +3304,7 @@
             }
 
             const wrongCount = wrongQuestions[question.id] || 0;
-            const isExamReviewWrong = examReviewWrongIds.has(String(question.id));
+            const isExamReviewWrong = readonly && examReviewWrongIds.has(String(question.id));
             const wrongBadge = isExamReviewWrong
                 ? `<span class="exam-wrong-badge"><i class="fas fa-circle-exclamation"></i> 本次答错</span>`
                 : (wrongCount > 0 ? `<span class="wrong-count">错${wrongCount}次</span>` : '');
@@ -3287,7 +3329,7 @@
             div.innerHTML = `
         <div class="question-header">
             <div class="question-title">第${index+1}题 · ${question.chapter} <small>题号 ${question.id}</small></div>
-            <div class="question-meta">${question.type==='single'?'单选题':question.type==='judge'?'判断题':question.type==='multi'?'多选题':'填空题'} | 分值: ${question.score}分 ${!examInProgress?wrongBadge:''}</div>
+            <div class="question-meta">${question.type==='single'?'单选题':question.type==='judge'?'判断题':question.type==='multi'?'多选题':'填空题'} | 分值: ${question.score}分 ${mode !== 'exam' || readonly ? wrongBadge : ''}</div>
         </div>
         <div class="question-content">${question.question}</div>
         ${imgHtml}
@@ -3296,9 +3338,25 @@
     `;
 
             if (!readonly) {
+                const saved = answers[question.id] || '';
+                const selected = choiceValues(saved);
+                div.querySelectorAll('.option, .multi-option').forEach(opt => {
+                    const checked = selected.includes(opt.dataset.option);
+                    opt.querySelector('input').checked = checked;
+                    opt.classList.toggle('selected', checked);
+                });
+                const blank = div.querySelector('.blank-answer');
+                if (blank) blank.value = saved;
+
+                // 翻页回看或重新加载图片时只还原界面，绝不重新计分。
+                if ((mode === 'order' && orderGraded.has(question.id)) || (mode === 'quiz' && quizSubmitted)) {
+                    renderAnswerFeedback(div, question, saved, isAnswerCorrect(question, saved));
+                    return div;
+                }
                 if (question.type === 'single' || question.type === 'judge') {
                     div.querySelectorAll('.option').forEach(opt => {
                         opt.addEventListener('click', function() {
+                            if (div.classList.contains('graded')) return;
                             const qid = this.closest('.question-container').dataset.id;
                             this.parentElement.querySelectorAll('.option').forEach(o => {
                                 o.classList.remove('selected');
@@ -3306,7 +3364,7 @@
                             });
                             this.classList.add('selected');
                             this.querySelector('input').checked = true;
-                            userAnswers[qid] = this.dataset.option;
+                            answers[qid] = this.dataset.option;
                         });
                     });
                 } else if (question.type === 'multi') {
@@ -3319,14 +3377,14 @@
                             optDiv.classList.toggle('selected', cb.checked);
                             if (cb.checked) picked.push(cb.value);
                         });
-                        userAnswers[div.dataset.id] = picked.sort().join(',');
+                        answers[div.dataset.id] = picked.sort().join(',');
                     };
 
                     optionDivs.forEach(function(optDiv) {
                         const cb = optDiv.querySelector('input[type="checkbox"]');
                         optDiv.addEventListener('click', function(e) {
                             // 点在复选框或文字 label 上时交给浏览器原生行为，避免翻转两次
-                            if (e.target === cb || e.target.tagName === 'LABEL') return;
+                            if (cb.disabled || e.target === cb || e.target.tagName === 'LABEL') return;
                             e.preventDefault();
                             cb.checked = !cb.checked;
                             syncMulti();
@@ -3336,14 +3394,74 @@
                 } else if (question.type === 'blank') {
                     const input = div.querySelector('.blank-answer');
                     input.addEventListener('input', function() {
-                        userAnswers[this.closest('.question-container').dataset.id] = this.value.trim();
+                        answers[this.closest('.question-container').dataset.id] = this.value.trim();
                     });
                 }
             }
             return div;
         }
 
+        function choiceValues(value) {
+            const parts = Array.isArray(value) ? value : String(value ?? '').split(',');
+            return parts.map(v => String(v).trim()).filter(Boolean);
+        }
+
+        function isAnswerCorrect(q, answer) {
+            if (q.type === 'blank') return blankMatches(answer, q.answer);
+            if (q.type === 'multi') {
+                const actual = choiceValues(answer).sort();
+                const expected = choiceValues(q.answer).sort();
+                return actual.length > 0 && actual.length === expected.length &&
+                    actual.every((v, i) => v === expected[i]);
+            }
+            return answer === String(q.answer);
+        }
+
+        function formatCorrectAnswer(q) {
+            if (q.type !== 'single' && q.type !== 'multi') return String(q.answer);
+            return choiceValues(q.answer).map(value => {
+                const i = Number(value);
+                return String.fromCharCode(65 + i) + '. ' + cleanOptionText(q.options[i] || '');
+            }).join('；');
+        }
+
+        function renderAnswerFeedback(card, q, answer, correct) {
+            card.classList.add('graded');
+            const expected = choiceValues(q.answer);
+            const picked = choiceValues(answer);
+            card.querySelectorAll('.option, .multi-option').forEach(opt => {
+                const value = opt.dataset.option;
+                const checked = picked.includes(value);
+                const right = expected.includes(value);
+                opt.classList.remove('selected');
+                const input = opt.querySelector('input');
+                input.checked = checked;
+                input.disabled = true;
+                if (!right && !checked) return;
+
+                opt.classList.add(!right ? 'wrong-option' : checked ? 'correct-option' : 'unselected-correct');
+                const status = document.createElement('span');
+                status.className = 'choice-status';
+                status.textContent = !right ? '错选' : checked ? '选对' : q.type === 'multi' ? '漏选' : '正解';
+                opt.appendChild(status);
+            });
+            const blank = card.querySelector('.blank-answer');
+            if (blank) blank.readOnly = true;
+            const box = card.querySelector('.correct-answer');
+            box.classList.toggle('wrong-answer', !correct);
+            box.querySelector('.answer-header').innerHTML = correct
+                ? '<i class="fas fa-check-circle"></i> 回答正确'
+                : '<i class="fas fa-circle-exclamation"></i> ' + (answer ? '回答有误' : '未作答') + ' · 正确答案';
+            box.querySelector('.answer-content').textContent = formatCorrectAnswer(q);
+            const analysis = (q.analysis || '').trim();
+            box.querySelector('.analysis-content').textContent = analysis;
+            box.querySelector('.analysis-box').style.display = analysis ? 'block' : 'none';
+            box.style.display = 'block';
+        }
+
         function updateStudyRecord(qid, correct, chapter) {
+            if (correct) delete wrongQuestions[qid];
+            else wrongQuestions[qid] = (wrongQuestions[qid] || 0) + 1;
             if (!studyRecords.questionStats[qid]) studyRecords.questionStats[qid] = { answered: 0, correct: 0,
                 lastAttempt: null };
             studyRecords.questionStats[qid].answered++;
@@ -3366,7 +3484,12 @@
         }
 
         function submitQuiz() {
+            if (quizSubmitted) return;
             if (currentQuestions.length === 0) { alert('请先生成题目！'); return; }
+            quizSubmitted = true;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBottomBtn').disabled = true;
+            const cards = document.getElementById('questionsList').children;
             const timeUsed = Math.floor((Date.now() - practiceStartTime) / 1000);
             let correct = 0,
                 score = 0,
@@ -3375,97 +3498,14 @@
             currentQuestions.forEach((q, idx) => {
                 const qid = q.id;
                 const userAns = userAnswers[qid] || '';
-                const correctAns = q.answer;
-                let isCorrect = false;
-                if (q.type === 'single' || q.type === 'judge') {
-                    isCorrect = userAns === correctAns.toString();
-                } else if (q.type === 'multi') {
-                    const userSorted = userAns ? userAns.split(',').sort().join(',') : '';
-                    let correctSorted = Array.isArray(correctAns) ? correctAns.map(String).sort().join(
-                        ',') : correctAns.split(',').map(s => s.trim()).sort().join(',');
-                    isCorrect = userSorted === correctSorted;
-                } else if (q.type === 'blank') {
-                    isCorrect = blankMatches(userAns, correctAns);
+                const isCorrect = isAnswerCorrect(q, userAns);
+                if (isCorrect) {
+                    correct++;
+                    score = Math.round((score + q.score) * 100) / 100;
                 }
-
-                if (isCorrect) { correct++;
-                    score = Math.round((score + q.score) * 100) / 100; if (wrongQuestions[qid]) delete wrongQuestions[qid]; } else { wrongQuestions[
-                        qid] = (wrongQuestions[qid] || 0) + 1; }
                 updateStudyRecord(qid, isCorrect, q.chapter);
-
-                const ansDiv = document.getElementById(`correct-answer-${idx}`);
-                const ansContent = document.getElementById(`answer-content-${idx}`);
-                const analysisDiv = document.getElementById(`analysis-box-${idx}`);
-                const analysisContent = document.getElementById(`analysis-content-${idx}`);
-                if (ansDiv && ansContent && !examInProgress) {
-                    ansDiv.style.display = 'block';
-                    let displayText = '';
-                    if (q.type === 'single') {
-                        const optIdx = parseInt(correctAns);
-                        displayText = `${String.fromCharCode(65+optIdx)}. ${cleanOptionText(q.options[optIdx])}`;
-                    } else if (q.type === 'judge') {
-                        displayText = correctAns;
-                    } else if (q.type === 'multi') {
-                        let ansArr = Array.isArray(correctAns) ? correctAns.map(String) : correctAns.split(',').map(
-                            s => s.trim());
-                        displayText = ansArr.map(idx =>
-                            `${String.fromCharCode(65+parseInt(idx))}. ${cleanOptionText(q.options[parseInt(idx)])}`
-                            ).join('; ');
-                    } else if (q.type === 'blank') {
-                        displayText = correctAns;
-                    }
-                    ansContent.textContent = displayText;
-                    if (!isCorrect) ansDiv.classList.add('wrong-answer');
-                    else ansDiv.classList.remove('wrong-answer');
-
-                    if (analysisDiv && analysisContent) {
-                        if (q.analysis && q.analysis.trim()) {
-                            analysisDiv.style.display = 'block';
-                            analysisContent.textContent = q.analysis;
-                        } else {
-                            analysisDiv.style.display = 'none';
-                        }
-                    }
-                }
-
-                const container = document.querySelector(`.question-container[data-id="${qid}"]`);
-                if (!container) return;
-                let optionElements = container.querySelectorAll('.option, .multi-option');
-                if (optionElements.length === 0) return;
-
-                let correctOptions = [];
-                if (q.type === 'single' || q.type === 'judge') {
-                    correctOptions = [correctAns.toString()];
-                } else if (q.type === 'multi') {
-                    correctOptions = Array.isArray(correctAns) ? correctAns.map(String) : correctAns.split(',').map(s =>
-                        s.trim());
-                }
-                let userSelected = [];
-                if (q.type === 'single' || q.type === 'judge') {
-                    if (userAns) userSelected = [userAns];
-                } else if (q.type === 'multi') {
-                    if (userAns) userSelected = userAns.split(',').map(s => s.trim());
-                }
-
-                optionElements.forEach(opt => {
-                    const val = opt.dataset.option;
-                    const isCorrect = correctOptions.includes(val);
-                    const isUserSelected = userSelected.includes(val);
-
-                    opt.classList.remove('correct-option', 'wrong-option', 'unselected-correct');
-
-                    if (isCorrect) {
-                        if (isUserSelected) {
-                            opt.classList.add('correct-option');
-                        } else {
-                            opt.classList.add('unselected-correct');
-                        }
-                    } else {
-                        if (isUserSelected) {
-                            opt.classList.add('wrong-option');
-                        }
-                    }
-                });
+                // 同一题可能也在顺序练习中，只更新当前试卷对应的题卡。
+                renderAnswerFeedback(cards[idx], q, userAns, isCorrect);
             });
 
             quizStore.setItem(bankDataKey('wrongQuestions', currentBankId()), JSON.stringify(wrongQuestions));
@@ -3531,13 +3571,13 @@
             }
 
             shuffleArray(pool);
-            currentQuestions = pool.slice(0, Math.min(count, pool.length));
-            userAnswers = {};
+            examQuestions = pool.slice(0, Math.min(count, pool.length));
+            examAnswers = {};
             document.getElementById('examInstructions').style.display = 'none';
             document.getElementById('examContent').style.display = 'block';
-            displayQuestions();
+            displayQuestions(examQuestions, {mode: 'exam', answers: examAnswers});
             startExamTimer();
-            alert(`考试开始！\n题目数量: ${currentQuestions.length}题\n时间: ${examTimeRemaining/60}分钟\n祝你好运！`);
+            alert(`考试开始！\n题目数量: ${examQuestions.length}题\n时间: ${examTimeRemaining/60}分钟\n祝你好运！`);
         }
 
         function startExamTimer() {
@@ -3578,38 +3618,27 @@
             examTimeRemaining = 0;
             const time = Math.floor((Date.now() - examStartTime) / 1000);
 
-            const examUserAnswers = JSON.parse(JSON.stringify(userAnswers));
+            const examUserAnswers = JSON.parse(JSON.stringify(examAnswers));
 
             let correct = 0,
                 score = 0,
-                total = currentQuestions.length;
+                total = examQuestions.length;
             const examWrongIds = [];
 
-            currentQuestions.forEach(q => {
+            examQuestions.forEach(q => {
                 const uid = q.id;
-                const userAns = userAnswers[uid] || '';
-                const correctAns = q.answer;
-                let isCorrect = false;
-                if (q.type === 'single' || q.type === 'judge') {
-                    isCorrect = userAns === correctAns.toString();
-                } else if (q.type === 'multi') {
-                    const us = userAns ? userAns.split(',').sort().join(',') : '';
-                    let cs = Array.isArray(correctAns) ? correctAns.map(String).sort().join(',') : correctAns
-                        .split(',').map(s => s.trim()).sort().join(',');
-                    isCorrect = us === cs;
-                } else if (q.type === 'blank') {
-                    isCorrect = blankMatches(userAns, correctAns);
-                }
-                if (isCorrect) { correct++;
-                    score = Math.round((score + q.score) * 100) / 100; if (wrongQuestions[uid]) delete wrongQuestions[uid]; } else {
+                const isCorrect = isAnswerCorrect(q, examUserAnswers[uid] || '');
+                if (isCorrect) {
+                    correct++;
+                    score = Math.round((score + q.score) * 100) / 100;
+                } else {
                     examWrongIds.push(uid);
-                    wrongQuestions[uid] = (wrongQuestions[uid] || 0) + 1;
                 }
                 updateStudyRecord(uid, isCorrect, q.chapter);
             });
 
             quizStore.setItem(bankDataKey('wrongQuestions', currentBankId()), JSON.stringify(wrongQuestions));
-            const totalPossible = Math.round(currentQuestions.reduce((s, q) => s + q.score, 0)*100)/100;
+            const totalPossible = Math.round(examQuestions.reduce((s, q) => s + q.score, 0)*100)/100;
             const passed = score >= parseInt(document.getElementById('passingScore').value);
             const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
@@ -3623,7 +3652,7 @@
                 timeUsed: time,
                 timeLimit: parseInt(document.getElementById('examTimeLimit').value) * 60,
                 passed,
-                questions: currentQuestions.map(q => q.id),
+                questions: examQuestions.map(q => q.id),
                 wrongQuestions: examWrongIds,
                 userAnswers: examUserAnswers
             };
@@ -3688,7 +3717,10 @@
                     if (s && s.answered > 0) answered++;
                 });
             });
-            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            const pct = total ? Math.round(answered * 1000 / total) / 10 : 0;
+            document.getElementById('orderProgressFill').style.width = `${pct}%`;
+            document.getElementById('orderStudiedCount').textContent = `${answered} / ${total} 题`;
+            document.getElementById('orderMasteryLevel').textContent = `${pct}%`;
             document.getElementById('overallProgress').style.width = `${pct}%`;
             document.getElementById('studiedCount').textContent = answered;
             document.getElementById('totalQuestions').textContent = total;
@@ -4286,18 +4318,10 @@
                 return;
             }
 
-            currentQuestions = questions;
             const userAns = record.userAnswers || {};
-            examReviewWrongIds = new Set((record.wrongQuestions || questions.filter(q => {
-                const answer = userAns[q.id] || '';
-                if (q.type === 'single' || q.type === 'judge') return answer !== String(q.answer);
-                if (q.type === 'multi') {
-                    const actual = answer ? answer.split(',').sort().join(',') : '';
-                    const expected = (Array.isArray(q.answer) ? q.answer : String(q.answer).split(',')).map(String).sort().join(',');
-                    return actual !== expected;
-                }
-                return !blankMatches(answer, q.answer);
-            }).map(q => String(q.id))).map(String));
+            const wrongIds = record.wrongQuestions || questions
+                .filter(q => !isAnswerCorrect(q, userAns[q.id] || '')).map(q => q.id);
+            examReviewWrongIds = new Set(wrongIds.map(String));
 
             document.getElementById('examInstructions').style.display = 'none';
             const examContent = document.getElementById('examContent');
@@ -4323,7 +4347,7 @@
 
             examInProgress = false;
             document.getElementById('examQuestionsList').innerHTML = '';
-            displayQuestions(true, userAns, 'examQuestionsList');
+            displayQuestions(questions, {mode: 'exam', answers: userAns, readonly: true});
             examContent.scrollIntoView({ behavior: 'smooth' });
         }
 
@@ -4338,8 +4362,8 @@
             const backBtn = document.getElementById('historyBackBtn');
             if (backBtn) backBtn.style.display = 'none';
 
-            currentQuestions = [];
-            userAnswers = {};
+            examQuestions = [];
+            examAnswers = {};
             examInProgress = false;
             examReviewWrongIds = new Set();
 
@@ -4361,6 +4385,7 @@
             orderQuestions = [];
             orderCurrentIndex = 0;
             orderUserAnswers = {};
+            orderGraded.clear();
             isOrderPractice = false;
             const inputEl = document.getElementById('orderQuestionId');
             if (inputEl) inputEl.value = '';
@@ -4394,6 +4419,7 @@
             orderQuestions = pool;
             orderCurrentIndex = 0;
             orderUserAnswers = {};
+            orderGraded.clear();
             isOrderPractice = true;
             document.getElementById('orderQuestionId').value = '';
             showOrderQuestion();
@@ -4410,7 +4436,7 @@
                 return;
             }
             const q = orderQuestions[orderCurrentIndex];
-            const questionDiv = buildOrderQuestionElement(q, orderCurrentIndex);
+            const questionDiv = createQuestionElement(q, orderCurrentIndex, {mode: 'order', answers: orderUserAnswers});
             container.innerHTML = '';
             container.appendChild(questionDiv);
             const navDiv = document.createElement('div');
@@ -4432,233 +4458,16 @@
             navDiv.appendChild(rightDiv);
             container.appendChild(navDiv);
 
-            const qid = q.id;
-            if (orderUserAnswers[qid] !== undefined) {
-                showOrderAnswer(qid);
+            if (orderGraded.has(q.id)) markOrderSubmitted();
+            if (container.offsetParent !== null) {
+                document.getElementById('orderPracticeArea').scrollIntoView({ behavior: 'smooth' });
             }
-            if (container.offsetParent !== null) container.scrollIntoView({ behavior: 'smooth' });
         }
 
-        function buildOrderQuestionElement(question, index) {
-            const div = document.createElement('div');
-            div.className = 'question-container';
-            div.dataset.id = question.id;
-
-            let optionsHtml = '',
-                inputHtml = '';
-            const cleanOptions = question.options ? question.options.map(opt => cleanOptionText(opt)) : [];
-
-            if (question.type === 'single') {
-                cleanOptions.forEach((opt, i) => {
-                    optionsHtml +=
-                        `<div class="option" data-option="${i}"><input type="radio" name="order-q-${index}" id="order-opt-${index}-${i}" value="${i}"><label for="order-opt-${index}-${i}">${String.fromCharCode(65+i)}. ${opt}</label></div>`;
-                });
-                inputHtml = `<div class="options-container">${optionsHtml}</div>`;
-            } else if (question.type === 'judge') {
-                optionsHtml = `
-            <div class="option" data-option="对"><input type="radio" name="order-q-${index}" id="order-opt-${index}-true" value="对"><label for="order-opt-${index}-true">对</label></div>
-            <div class="option" data-option="错"><input type="radio" name="order-q-${index}" id="order-opt-${index}-false" value="错"><label for="order-opt-${index}-false">错</label></div>
-        `;
-                inputHtml = `<div class="options-container">${optionsHtml}</div>`;
-            } else if (question.type === 'multi') {
-                cleanOptions.forEach((opt, i) => {
-                    optionsHtml +=
-                        `<div class="multi-option" data-option="${i}"><input type="checkbox" name="order-q-${index}" id="order-opt-${index}-${i}" value="${i}"><label for="order-opt-${index}-${i}">${String.fromCharCode(65+i)}. ${opt}</label></div>`;
-                });
-                inputHtml = `<div class="options-container">${optionsHtml}</div>`;
-            } else if (question.type === 'blank') {
-                inputHtml = `<input type="text" class="blank-answer" id="order-blank-${index}" placeholder="请输入答案...">`;
-            }
-
-            const answerHtml = `
-        <div class="correct-answer" id="order-correct-answer-${index}" style="display:none;">
-            <div class="answer-header"><i class="fas fa-check-circle"></i> 正确答案</div>
-            <div id="order-answer-content-${index}"></div>
-            <div class="analysis-box" style="display:block;margin-top:10px;">
-                <div class="analysis-label"><i class="fas fa-lightbulb"></i> 解析</div>
-                <div id="order-analysis-content-${index}"></div>
-            </div>
-        </div>
-    `;
-
-            const wrongCount = wrongQuestions[question.id] || 0;
-            const isExamReviewWrong = examReviewWrongIds.has(String(question.id));
-            const wrongBadge = isExamReviewWrong
-                ? `<span class="exam-wrong-badge"><i class="fas fa-circle-exclamation"></i> 本次答错</span>`
-                : (wrongCount > 0 ? `<span class="wrong-count">错${wrongCount}次</span>` : '');
-            if (isExamReviewWrong) div.classList.add('exam-review-wrong');
-
-            let imgHtml = '';
-            const storedImg = questionImages[question.id];
-            if (storedImg) {
-                imgHtml =
-                    `<div class="question-image-wrapper"><img src="${storedImg}" alt="题目图片" class="question-image" onerror="this.parentElement.style.display='none';" onclick="openImageModal('${storedImg}')" loading="lazy"></div>`;
-            } else if (currentBankId() !== builtInId) {
-                const imgPathJpg = `images/${question.id}.jpg`;
-                const imgPathPng = `images/${question.id}.png`;
-                imgHtml = `<div class="question-image-wrapper" style="display:none">
-            <img src="${imgPathJpg}" alt="题目图片" class="question-image" 
-                 onload="this.parentElement.style.display='block';" 
-                 onerror="if(this.dataset.fallback){this.parentElement.style.display='none';}else{this.dataset.fallback='1';this.src='${imgPathPng}';}" 
-                 onclick="if(this.src && !this.src.includes('undefined') && this.parentElement.style.display !== 'none') openImageModal(this.src);">
-        </div>`;
-            }
-
-            div.innerHTML = `
-        <div class="question-header">
-            <div class="question-title">第${index+1}题 · ${question.chapter} <small>题号 ${question.id}</small></div>
-            <div class="question-meta">${question.type==='single'?'单选题':question.type==='judge'?'判断题':question.type==='multi'?'多选题':'填空题'} | 分值: ${question.score}分 ${wrongBadge}</div>
-        </div>
-        <div class="question-content">${question.question}</div>
-        ${imgHtml}
-        ${inputHtml}
-        ${answerHtml}
-    `;
-
-            if (question.type === 'single' || question.type === 'judge') {
-                div.querySelectorAll('.option').forEach(opt => {
-                    opt.addEventListener('click', function() {
-                        const qid = this.closest('.question-container').dataset.id;
-                        this.parentElement.querySelectorAll('.option').forEach(o => {
-                            o.classList.remove('selected');
-                            o.querySelector('input').checked = false;
-                        });
-                        this.classList.add('selected');
-                        this.querySelector('input').checked = true;
-                        orderUserAnswers[qid] = this.dataset.option;
-                    });
-                });
-            } else if (question.type === 'multi') {
-                const optionDivs = div.querySelectorAll('.multi-option');
-
-                // 多选：勾选只记录答案，不立即判分，点「提交答案」后才给出答案与解析
-                const syncMulti = function() {
-                    const picked = [];
-                    optionDivs.forEach(function(optDiv) {
-                        const cb = optDiv.querySelector('input[type="checkbox"]');
-                        optDiv.classList.toggle('selected', cb.checked);
-                        if (cb.checked) picked.push(cb.value);
-                    });
-                    orderUserAnswers[div.dataset.id] = picked.sort().join(',');
-                };
-
-                optionDivs.forEach(function(optDiv) {
-                    const cb = optDiv.querySelector('input[type="checkbox"]');
-                    optDiv.addEventListener('click', function(e) {
-                        // 点在复选框或文字 label 上时交给浏览器原生行为，避免翻转两次
-                        if (e.target === cb || e.target.tagName === 'LABEL') return;
-                        e.preventDefault();
-                        cb.checked = !cb.checked;
-                        syncMulti();
-                    });
-                    cb.addEventListener('change', syncMulti);
-                });
-            } else if (question.type === 'blank') {
-                const input = div.querySelector('.blank-answer');
-                input.addEventListener('input', function() {
-                    const qid = this.closest('.question-container').dataset.id;
-                    orderUserAnswers[qid] = this.value.trim();
-                });
-                input.addEventListener('blur', function() {
-                    const qid = this.closest('.question-container').dataset.id;
-                    if (orderUserAnswers[qid] && orderUserAnswers[qid].trim() !== '') {
-                        showOrderAnswer(qid);
-                    }
-                });
-            }
-
-            return div;
-        }
-
-        function showOrderAnswer(qid) {
-            const container = document.getElementById('orderQuestionContainer');
-            const questionDiv = container.querySelector(`.question-container[data-id="${qid}"]`);
-            if (!questionDiv) return;
-            if (questionDiv.querySelector('.correct-answer') && questionDiv.querySelector('.correct-answer').style
-                .display === 'block') {
-                return;
-            }
-            const q = orderQuestions.find(item => item.id === qid);
-            if (!q) return;
-            const userAns = orderUserAnswers[qid] || '';
-            const correctAns = q.answer;
-            let isCorrect = false;
-
-            if (q.type === 'single' || q.type === 'judge') {
-                isCorrect = userAns === correctAns.toString();
-            } else if (q.type === 'multi') {
-                const us = userAns ? userAns.split(',').sort().join(',') : '';
-                let cs = Array.isArray(correctAns) ? correctAns.map(String).sort().join(',') : correctAns.split(',')
-                    .map(s => s.trim()).sort().join(',');
-                isCorrect = us === cs;
-            } else if (q.type === 'blank') {
-                isCorrect = blankMatches(userAns, correctAns);
-            }
-
-            if (isCorrect) {
-                if (wrongQuestions[qid]) delete wrongQuestions[qid];
-            } else {
-                wrongQuestions[qid] = (wrongQuestions[qid] || 0) + 1;
-            }
-            quizStore.setItem(bankDataKey('wrongQuestions', currentBankId()), JSON.stringify(wrongQuestions));
-
-            const ansDiv = questionDiv.querySelector('.correct-answer');
-            if (ansDiv) {
-                ansDiv.style.display = 'block';
-                let displayText = '';
-                if (q.type === 'single') {
-                    const optIdx = parseInt(correctAns);
-                    displayText = `${String.fromCharCode(65+optIdx)}. ${cleanOptionText(q.options[optIdx])}`;
-                } else if (q.type === 'judge') {
-                    displayText = correctAns;
-                } else if (q.type === 'multi') {
-                    let ansArr = Array.isArray(correctAns) ? correctAns.map(String) : correctAns.split(',').map(s => s
-                        .trim());
-                    displayText = ansArr.map(idx =>
-                        `${String.fromCharCode(65+parseInt(idx))}. ${cleanOptionText(q.options[parseInt(idx)])}`
-                        ).join('; ');
-                } else if (q.type === 'blank') {
-                    displayText = correctAns;
-                }
-                const idx = orderQuestions.indexOf(q);
-                ansDiv.querySelector(`#order-answer-content-${idx}`).textContent = displayText;
-                const analysisText = q.analysis && q.analysis.trim() ? q.analysis : '暂无解析';
-                ansDiv.querySelector(`#order-analysis-content-${idx}`).textContent = analysisText;
-                if (!isCorrect) ansDiv.classList.add('wrong-answer');
-                else ansDiv.classList.remove('wrong-answer');
-            }
-
-            let optionElements = questionDiv.querySelectorAll('.option, .multi-option');
-            if (optionElements.length > 0) {
-                let correctOptions = [];
-                if (q.type === 'single' || q.type === 'judge') {
-                    correctOptions = [correctAns.toString()];
-                } else if (q.type === 'multi') {
-                    correctOptions = Array.isArray(correctAns) ? correctAns.map(String) : correctAns.split(',').map(s =>
-                        s.trim());
-                }
-                let userSelected = [];
-                if (q.type === 'single' || q.type === 'judge') {
-                    if (userAns) userSelected = [userAns];
-                } else if (q.type === 'multi') {
-                    if (userAns) userSelected = userAns.split(',').map(s => s.trim());
-                }
-                optionElements.forEach(opt => {
-                    const val = opt.dataset.option;
-                    const isCorrect = correctOptions.includes(val);
-                    const isUserSelected = userSelected.includes(val);
-                    opt.classList.remove('correct-option', 'wrong-option', 'unselected-correct');
-                    if (isCorrect) {
-                        if (isUserSelected) opt.classList.add('correct-option');
-                        else opt.classList.add('unselected-correct');
-                    } else {
-                        if (isUserSelected) opt.classList.add('wrong-option');
-                    }
-                    opt.style.pointerEvents = 'none';
-                    const input = opt.querySelector('input');
-                    if (input) input.disabled = true;
-                });
-            }
+        function markOrderSubmitted() {
+            const button = document.getElementById('orderSubmitBtn');
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-check"></i> 已提交';
         }
 
         function orderPrev() {
@@ -4688,22 +4497,25 @@
         }
 
         function submitCurrentOrderAnswer() {
-            if (orderQuestions.length === 0) return;
             const q = orderQuestions[orderCurrentIndex];
-            const qid = q.id;
-            const userAns = orderUserAnswers[qid];
-            if (!userAns || userAns.trim() === '') {
-                alert('请先选择答案！');
+            if (!q || orderGraded.has(q.id)) return;
+            const answer = orderUserAnswers[q.id] || '';
+            if (!answer.trim()) {
+                alert(q.type === 'blank' ? '请先填写答案！' : '请先选择答案！');
                 return;
             }
-            const container = document.getElementById('orderQuestionContainer');
-            const questionDiv = container.querySelector(`.question-container[data-id="${qid}"]`);
-            if (questionDiv && questionDiv.querySelector('.correct-answer') && questionDiv.querySelector('.correct-answer')
-                .style.display === 'block') {
-                alert('本题已提交答案，可点击下一题继续。');
-                return;
-            }
-            showOrderAnswer(qid);
+            const card = document.querySelector('#orderQuestionContainer .question-container');
+            if (!card || card.dataset.id !== q.id) return;
+
+            // 本轮每题仅在明确提交时记一次，切换题目、回看、刷新图片均不计数。
+            const correct = isAnswerCorrect(q, answer);
+            orderGraded.add(q.id);
+            updateStudyRecord(q.id, correct, q.chapter);
+            quizStore.setItem(bankDataKey('wrongQuestions', currentBankId()), JSON.stringify(wrongQuestions));
+            renderAnswerFeedback(card, q, answer, correct);
+            markOrderSubmitted();
+            updateWrongQuestionCount();
+            displayProgressPage();
         }
     </script>
 </body>
